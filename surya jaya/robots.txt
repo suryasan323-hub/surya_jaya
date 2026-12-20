@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Ganti domainanda.com dengan domain resmi Anda saat sudah tayang
+Sitemap: https://domainanda.com/sitemap.xml
