@@ -988,6 +988,88 @@ textarea {
   color: var(--crimson);
 }
 
+/* Tautan verifikasi jadwal spesifik / pagi terpisah dari jam operasional standar */
+.branch-schedule-verify {
+  display: inline-block;
+  margin-left: 0.45rem;
+}
+
+.branch-schedule-verify a {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--navy);
+  text-decoration: underline;
+}
+
+.branch-schedule-verify a:hover {
+  color: var(--crimson);
+}
+
+/* Komponen Rating Pintar per Cabang (4-5 -> Google Maps, 1-3 -> WA Privat) */
+.branch-rating-box {
+  margin-top: 0.35rem;
+  padding: 0.78rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: var(--ivory);
+  border: 1px solid var(--border-light);
+}
+
+.rating-label {
+  display: block;
+  font-size: 0.79rem;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 0.35rem;
+}
+
+.rating-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.rating-star-btn {
+  background: transparent;
+  border: none;
+  padding: 0.15rem 0.25rem;
+  min-width: 34px;
+  min-height: 34px;
+  font-size: 1.35rem;
+  line-height: 1;
+  color: #c2c8d4;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: color var(--transition), transform var(--transition);
+}
+
+.rating-star-btn:hover,
+.rating-star-btn.is-active {
+  color: var(--brass);
+  transform: scale(1.08);
+}
+
+.rating-feedback {
+  margin-top: 0.55rem;
+  padding: 0.65rem 0.78rem;
+  border-radius: 6px;
+  font-size: 0.81rem;
+  line-height: 1.45;
+}
+
+.rating-feedback.is-positive {
+  background: var(--emerald-soft);
+  color: #146c43;
+}
+
+.rating-feedback.is-private {
+  background: var(--amber-soft);
+  color: #7d4c00;
+}
+
+.rating-feedback p {
+  margin: 0 0 0.45rem;
+}
+
 /* --------------------------------------------------------------------------
    10. DAFTAR HARGA & FILTER LAYANAN (.pricing-grid)
    Tujuan: Menampilkan 5 layanan resmi dengan tombol pilih ke Antrean / Home Service.
@@ -1112,8 +1194,24 @@ textarea {
   color: var(--ink-muted);
 }
 
+/* Catatan khusus fasilitas bonus pijat kondisional di bawah daftar harga */
+.massage-bonus-callout {
+  margin-top: 1.35rem;
+  padding: 0.92rem 1.15rem;
+  border-radius: var(--radius-md);
+  background: var(--cream);
+  border: 1.5px solid var(--border-light);
+  border-left: 4px solid var(--navy);
+  font-size: 0.89rem;
+  color: var(--ink);
+}
+
+.massage-bonus-callout strong {
+  color: var(--navy);
+}
+
 .pricing-callout-grid {
-  margin-top: 1.8rem;
+  margin-top: 1.25rem;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.2rem;
@@ -1479,6 +1577,22 @@ textarea {
 
 .booking-summary-box strong {
   font-size: 0.98rem;
+  color: var(--navy);
+}
+
+/* Disclaimer respon WhatsApp kapster & prioritas pelanggan walk-in di lokasi */
+.kapster-disclaimer {
+  margin-bottom: 0.95rem;
+  padding: 0.78rem 0.92rem;
+  border-radius: var(--radius-sm);
+  background: var(--amber-soft);
+  border: 1px solid rgba(194, 120, 10, 0.28);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #6b4100;
+}
+
+.kapster-disclaimer strong {
   color: var(--navy);
 }
 

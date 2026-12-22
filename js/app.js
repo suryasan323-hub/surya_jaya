@@ -24,6 +24,8 @@
     BRANCHES,
     CATEGORY_LABELS,
     SERVICES,
+    MASSAGE_BONUS_NOTE,
+    WALKIN_DISCLAIMER,
     HOME_SERVICE_MORNING_RULES,
     FAQS
   } = window.SURYA_JAYA_DATA;
@@ -33,11 +35,12 @@
   const STORAGE_KEY_HS = "sj_hs_history_safe_v1";
   const MAX_HISTORY_ITEMS = 6;
 
-  // State global aplikasi untuk melacak pilihan tab aktif, riwayat lokal, & fokus modal
+  // State global aplikasi untuk melacak pilihan tab aktif, rating cabang, riwayat lokal, & fokus modal
   const state = {
     activeBranchId: BRANCHES[0].id,
     activeCategory: "all",
     activeHsMode: "morning",
+    branchRatings: {},
     homeServices: loadHomeServices(),
     lastFocusedElement: null,
     activeModalWaText: ""
@@ -468,6 +471,44 @@
     return buildWaPayload(WHATSAPP_NUMBER, lines);
   }
 
+  /**
+   * Template WA Verifikasi Jadwal Spesifik / Pagi: terpisah dari jam operasional standar.
+   * Menyertakan cabang tujuan dan kode sumber web agar kapster mudah mengidentifikasi asal pesan.
+   * Input : branchId (string ID cabang)
+   * Output: objek { url: string, text: string }.
+   */
+  function buildScheduleVerifyWaPayload(branchId) {
+    const branch = getBranchById(branchId);
+    const lines = [
+      "[VERIFIKASI JADWAL]",
+      `Halo ${branch.name},`,
+      "Saya ingin menanyakan jadwal spesifik / jam pagi.",
+      `• Cabang Tujuan: ${branch.name}`,
+      `• Kode Sumber: ${branch.scheduleSourceCode || "WEB-SJ"}`,
+      "Apakah kapster tersedia di jam yang saya tuju? Terima kasih."
+    ];
+    return buildWaPayload(branch.waNumber, lines);
+  }
+
+  /**
+   * Template WA Penanganan Keluhan Privat (untuk rating 1-3 bintang).
+   * Input : branchId (string ID cabang), stars (number 1..3)
+   * Output: objek { url: string, text: string }.
+   */
+  function buildPrivateFeedbackWaPayload(branchId, stars) {
+    const branch = getBranchById(branchId);
+    const lines = [
+      "[MASUKAN PRIVAT]",
+      `Halo ${branch.name},`,
+      `Saya memberikan penilaian ${stars}/5 bintang dan ingin menyampaikan masukan/keluhan secara privat.`,
+      `• Cabang Tujuan: ${branch.name}`,
+      `• Kode Sumber: ${branch.scheduleSourceCode || "WEB-SJ"}`,
+      "• Status: Menunggu konfirmasi kapster / pemilik.",
+      "Catatan keluhan/saran saya:"
+    ];
+    return buildWaPayload(branch.waNumber, lines);
+  }
+
   /* --------------------------------------------------------------------------
      BAGIAN 5: FUNGSI RENDER ANTARMUKA DINAMIS
      -------------------------------------------------------------------------- */
@@ -552,9 +593,42 @@
       grid.innerHTML = BRANCHES.map((branch) => {
         const open = isBranchOpen(branch);
         const waCheckPayload = buildQueueInquiryWaPayload({ branchId: branch.id });
+        const scheduleVerifyPayload = buildScheduleVerifyWaPayload(branch.id);
         const mapsHref = safeHref(branch.mapsUrl);
+        const reviewHref = safeHref(branch.reviewUrl || branch.mapsUrl);
         const sharelocHref = safeHref(branch.sharelocWaUrl);
         const waDigits = sanitizePhoneDigits(branch.waNumber || WHATSAPP_NUMBER);
+        const selectedStars = Number(state.branchRatings[branch.id] || 0);
+
+        // Bangun tombol 1-5 bintang rating per cabang
+        const starsHtml = [1, 2, 3, 4, 5].map((starVal) => `
+          <button
+            type="button"
+            class="rating-star-btn ${selectedStars >= starVal ? "is-active" : ""}"
+            data-rate-branch="${escapeHtml(branch.id)}"
+            data-rate-value="${starVal}"
+            aria-label="Beri ${starVal} bintang untuk ${escapeHtml(branch.name)}"
+          >&#9733;</button>
+        `).join("");
+
+        // Tampilkan ringkasan feedback jika user sudah memilih rating pada cabang ini
+        let feedbackHtml = "";
+        if (selectedStars >= 4) {
+          feedbackHtml = `
+            <div class="rating-feedback is-positive" role="status">
+              <p>Terima kasih atas rating <strong>${selectedStars}/5 bintang</strong>! Silakan lanjutkan ulasan ke Google Maps ${escapeHtml(branch.shortLabel)}.</p>
+              <a href="${escapeHtml(reviewHref)}" target="_blank" rel="noopener noreferrer" class="btn btn-crimson btn-xs">Buka Ulasan Google Maps</a>
+            </div>
+          `;
+        } else if (selectedStars >= 1) {
+          const privateWa = buildPrivateFeedbackWaPayload(branch.id, selectedStars);
+          feedbackHtml = `
+            <div class="rating-feedback is-private" role="status">
+              <p>Terima kasih atas masukan Anda (${selectedStars}/5 bintang). <strong>Status: Menunggu konfirmasi kapster / pemilik</strong> — silakan sampaikan keluhan secara privat melalui WhatsApp resmi cabang.</p>
+              <a href="${escapeHtml(safeHref(privateWa.url))}" target="_blank" rel="noopener noreferrer" class="btn btn-navy btn-xs">Kirim Masukan Privat (WA)</a>
+            </div>
+          `;
+        }
 
         return `
           <article class="branch-card">
@@ -570,7 +644,12 @@
             <div class="branch-card-body">
               <ul class="branch-info-list">
                 <li><strong>Lokasi:</strong> ${escapeHtml(branch.address)}</li>
-                <li><strong>Jam Buka:</strong> ${escapeHtml(branch.hoursLabel)}</li>
+                <li>
+                  <strong>Jam Operasional Standar:</strong> ${escapeHtml(branch.standardHoursLabel || branch.hoursLabel)}
+                  <span class="branch-schedule-verify">
+                    <a href="${escapeHtml(safeHref(scheduleVerifyPayload.url))}" target="_blank" rel="noopener noreferrer">Jadwal Spesifik / Pagi?</a>
+                  </span>
+                </li>
                 <li><strong>Formasi Kapster:</strong> ${escapeHtml(branch.capsterSetup)}</li>
                 <li>
                   <strong>WhatsApp / Telp:</strong>
@@ -600,6 +679,13 @@
               <p class="branch-shareloc-link">
                 Butuh panduan tambahan? <a href="${escapeHtml(sharelocHref)}" target="_blank" rel="noopener noreferrer">Minta shareloc via WA</a>
               </p>
+
+              <!-- Komponen Rating Pintar per Cabang (4-5 -> Google Maps, 1-3 -> WA Privat) -->
+              <div class="branch-rating-box" aria-label="Beri penilaian ${escapeHtml(branch.name)}">
+                <span class="rating-label">Sudah pernah cukur di sini? Beri rating:</span>
+                <div class="rating-stars">${starsHtml}</div>
+                ${feedbackHtml}
+              </div>
             </div>
           </article>
         `;
@@ -697,7 +783,12 @@
     }
 
     const hoursEl = document.getElementById("guideHoursLabel");
-    if (hoursEl) hoursEl.textContent = branch.hoursLabel;
+    if (hoursEl) hoursEl.textContent = "Jam Operasional Standar: " + (branch.standardHoursLabel || branch.hoursLabel);
+
+    const scheduleVerifyBtn = document.getElementById("guideScheduleVerifyBtn");
+    if (scheduleVerifyBtn) {
+      scheduleVerifyBtn.href = safeHref(buildScheduleVerifyWaPayload(branch.id).url);
+    }
 
     const capsterEl = document.getElementById("guideCapsterSetup");
     if (capsterEl) capsterEl.textContent = branch.capsterSetup;
@@ -941,6 +1032,9 @@
         <div class="receipt-row"><span>Rencana Datang</span><strong>${escapeHtml(inquiry.arrivalWindow)}</strong></div>
         ${inquiry.notes ? `<div class="receipt-row"><span>Catatan</span><strong>${escapeHtml(inquiry.notes)}</strong></div>` : ""}
       </div>
+      <div class="kapster-disclaimer" role="note">
+        <strong>Catatan Respon &amp; Prioritas:</strong> ${escapeHtml(WALKIN_DISCLAIMER)}
+      </div>
       <div class="modal-actions">
         <a href="${escapeHtml(safeHref(waPayload.url))}" target="_blank" rel="noopener noreferrer" class="btn btn-crimson btn-sm">
           Kirim via WhatsApp Sekarang
@@ -978,6 +1072,9 @@
         <div class="receipt-row"><span>Alamat</span><strong>${escapeHtml(order.address)}</strong></div>
         <div class="receipt-row"><span>Ketentuan Tarif</span><strong class="font-mono">Mulai Rp35.000 + ongkos jarak</strong></div>
       </div>
+      <div class="kapster-disclaimer" role="note">
+        <strong>Catatan Respon &amp; Prioritas:</strong> ${escapeHtml(WALKIN_DISCLAIMER)}
+      </div>
       <div class="modal-actions">
         <a href="${escapeHtml(safeHref(waPayload.url))}" target="_blank" rel="noopener noreferrer" class="btn btn-crimson btn-sm">
           Kirim via WhatsApp (${escapeHtml(DISPLAY_PHONE)})
@@ -1011,6 +1108,9 @@
         <div class="receipt-row"><span>Jumlah Orang</span><strong>${escapeHtml(order.people)} orang</strong></div>
         <div class="receipt-row"><span>Waktu Fleksibel</span><strong>${escapeHtml(order.date)} (${escapeHtml(order.flexibleTime)})</strong></div>
         <div class="receipt-row"><span>Alamat / Lokasi</span><strong>${escapeHtml(order.address)}</strong></div>
+      </div>
+      <div class="kapster-disclaimer" role="note">
+        <strong>Catatan Respon &amp; Prioritas:</strong> ${escapeHtml(WALKIN_DISCLAIMER)}
       </div>
       <div class="modal-actions">
         <a href="${escapeHtml(safeHref(waPayload.url))}" target="_blank" rel="noopener noreferrer" class="btn btn-navy btn-sm">
@@ -1122,6 +1222,29 @@
         if (bookingBranch) bookingBranch.value = state.activeBranchId;
         updateBookingEstimate();
         renderBranchGuide();
+        return;
+      }
+
+      // Smart Redirect Rating per cabang (4-5 -> Google Maps ulasan, 1-3 -> WA keluhan privat)
+      const rateBtn = e.target.closest("[data-rate-branch][data-rate-value]");
+      if (rateBtn) {
+        const branchId = rateBtn.dataset.rateBranch;
+        const stars = Number(rateBtn.dataset.rateValue || 0);
+        if (!branchId || stars < 1 || stars > 5) return;
+
+        const branch = getBranchById(branchId);
+        state.branchRatings[branchId] = stars;
+        renderBranches();
+
+        if (stars >= 4) {
+          const targetUrl = safeHref(branch.reviewUrl || branch.mapsUrl);
+          showToast(`Terima kasih (${stars}/5)! Membuka halaman ulasan Google Maps ${branch.shortLabel}...`, "success");
+          window.open(targetUrl, "_blank", "noopener,noreferrer");
+        } else {
+          const privatePayload = buildPrivateFeedbackWaPayload(branchId, stars);
+          showToast(`Status: Menunggu konfirmasi kapster / pemilik. Membuka WhatsApp privat...`, "info");
+          window.open(safeHref(privatePayload.url), "_blank", "noopener,noreferrer");
+        }
       }
     });
 
@@ -1406,6 +1529,21 @@
   }
 
   /**
+   * Menyinkronkan catatan bonus pijat dan disclaimer respon kapster dari data.js ke DOM.
+   * Input / Output: tidak ada.
+   */
+  function renderStaticNotes() {
+    const massageEl = document.getElementById("massageBonusNote");
+    if (massageEl && MASSAGE_BONUS_NOTE) {
+      massageEl.innerHTML = `<strong>Catatan Bonus Pijat:</strong> ${escapeHtml(MASSAGE_BONUS_NOTE.replace(/^Catatan Bonus Pijat:\s*/i, ""))}`;
+    }
+    const disclaimerEl = document.getElementById("queueWalkinDisclaimer");
+    if (disclaimerEl && WALKIN_DISCLAIMER) {
+      disclaimerEl.innerHTML = `<strong>Catatan Respon &amp; Prioritas:</strong> ${escapeHtml(WALKIN_DISCLAIMER.replace(/^Perlu diketahui:\s*/i, ""))}`;
+    }
+  }
+
+  /**
    * Menjalankan seluruh fungsi render awal UI secara terpusat.
    * Input / Output: tidak ada.
    */
@@ -1417,6 +1555,7 @@
     renderBranchGuide();
     renderHomeServiceHistory();
     renderFaqs();
+    renderStaticNotes();
   }
 
   /**

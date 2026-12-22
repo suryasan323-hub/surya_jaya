@@ -72,8 +72,11 @@ window.SURYA_JAYA_DATA = (() => {
       address: "Titik lokasi lengkap tersedia di Google Maps Cabang 1",
       openHour: 7,
       closeHour: 22,
-      // Jam operasional Cabang 1 (sesuai pengaturan saat ini)
+      // Jam operasional standar cabang (data statis terpisah dari verifikasi jadwal spesifik)
+      standardHoursLabel: "Setiap Hari • 07:00 – 22:00 WIB",
       hoursLabel: "Setiap Hari • 07:00 – 22:00 WIB",
+      // Kode sumber web untuk verifikasi jadwal spesifik / pagi via WhatsApp
+      scheduleSourceCode: "WEB-SJ-C1",
       capsterSetup: "Sistem shift / bergantian antar kapster (1 kapster aktif per giliran)",
       busyNote:
         "Jam sibuk biasanya sore–malam sepulang kerja. Disarankan cek kondisi antrean via WhatsApp sebelum berangkat.",
@@ -82,6 +85,8 @@ window.SURYA_JAYA_DATA = (() => {
       waNumber: WHATSAPP_NUMBER,
       facilities: ["Cukur Asgar Rapi", "Dewasa & Anak", "Cek Antrean WA", "Buka 07:00–22:00"],
       mapsUrl: "https://maps.app.goo.gl/ihmycAkdtp5WSxha7?g_st=aw",
+      // Tautan halaman ulasan Google Maps untuk rating 4-5 bintang
+      reviewUrl: "https://maps.app.goo.gl/ihmycAkdtp5WSxha7?g_st=aw",
       sharelocWaUrl:
         "https://wa.me/6285717270276?text=" +
         encodeURIComponent("[INFO LOKASI] Halo Pangkas Rambut Surya Jaya, boleh share titik lokasi (shareloc) Cabang 1?"),
@@ -98,8 +103,11 @@ window.SURYA_JAYA_DATA = (() => {
       address: "Titik lokasi lengkap tersedia di Google Maps Cabang 2",
       openHour: 7,
       closeHour: 22,
-      // Jam operasional Cabang 2 (sesuai pengaturan saat ini)
+      // Jam operasional standar cabang (data statis terpisah dari verifikasi jadwal spesifik)
+      standardHoursLabel: "Setiap Hari • 07:00 – 22:00 WIB",
       hoursLabel: "Setiap Hari • 07:00 – 22:00 WIB",
+      // Kode sumber web untuk verifikasi jadwal spesifik / pagi via WhatsApp
+      scheduleSourceCode: "WEB-SJ-C2",
       capsterSetup: "Owner + 1 rekan kapster (pelayanan intensif & fleksibel)",
       busyNote:
         "Antrean cenderung ramai saat jam pulang kerja & akhir pekan. Tanya posisi antrean via WhatsApp sebelum berangkat.",
@@ -109,6 +117,8 @@ window.SURYA_JAYA_DATA = (() => {
       facilities: ["Dikelola Owner & Rekan", "Buka 07:00–22:00", "Cukur Dewasa & Anak", "Home Service Pagi"],
       // Tautan Google Maps resmi Cabang 2 (Pangkas Rambut Surya Jaya Dua)
       mapsUrl: "https://maps.app.goo.gl/DGaEtYwbMiGwcUV58",
+      // Tautan halaman ulasan Google Maps untuk rating 4-5 bintang
+      reviewUrl: "https://maps.app.goo.gl/DGaEtYwbMiGwcUV58",
       sharelocWaUrl:
         "https://wa.me/6285717270276?text=" +
         encodeURIComponent("[INFO LOKASI] Halo Pangkas Rambut Surya Jaya Dua, boleh share titik lokasi (shareloc) Cabang 2?"),
@@ -176,6 +186,14 @@ window.SURYA_JAYA_DATA = (() => {
     }
   ];
 
+  // Catatan khusus bonus pijat kondisional pada daftar harga
+  const MASSAGE_BONUS_NOTE =
+    "Catatan Bonus Pijat: Fasilitas pijat ringan bersifat bonus kondisional, tergantung kondisi kapster dan kepadatan antrean di lokasi (bukan layanan wajib/jaminan).";
+
+  // Disclaimer respon WhatsApp & prioritas pelanggan walk-in di lokasi
+  const WALKIN_DISCLAIMER =
+    "Perlu diketahui: Kapster merangkap langsung di kursi cukur (bukan admin khusus). Jika balasan WhatsApp tertunda, berarti kapster sedang fokus mencukur. Prioritas utama diberikan kepada pelanggan walk-in yang sudah duduk/hadir di lokasi; pesan WhatsApp akan dibalas setelah selesai mencukur.";
+
   // Aturan tarif dasar & rentang jam khusus layanan Home Service Perorangan (Pagi Hari)
   const HOME_SERVICE_MORNING_RULES = {
     basePrice: 35000,
@@ -220,6 +238,8 @@ window.SURYA_JAYA_DATA = (() => {
     BRANCHES,
     CATEGORY_LABELS,
     SERVICES,
+    MASSAGE_BONUS_NOTE,
+    WALKIN_DISCLAIMER,
     HOME_SERVICE_MORNING_RULES,
     FAQS
   };
