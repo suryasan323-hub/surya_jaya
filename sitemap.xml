@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Ganti domainanda.com dengan domain resmi Anda saat sudah tayang -->
+<!-- =========================================================================
+     FILE: sitemap.xml
+     FUNGSI UTAMA: Peta situs XML untuk dikirimkan ke Google Search Console.
+     CATATAN: Ganti domainanda.com dengan domain resmi Anda sebelum submit ke GSC.
+     ========================================================================= -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://domainanda.com/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
 </urlset>

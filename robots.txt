@@ -1,5 +1,11 @@
+# ============================================================================
+# FILE: robots.txt
+# FUNGSI UTAMA: Mengizinkan mesin pencari Google mengindeks seluruh halaman
+# dan mengarahkan Googlebot ke lokasi sitemap.xml.
+# ============================================================================
+
 User-agent: *
 Allow: /
 
-# Ganti domainanda.com dengan domain resmi Anda saat sudah tayang
+# Ganti domainanda.com dengan domain resmi Anda saat website sudah tayang
 Sitemap: https://domainanda.com/sitemap.xml

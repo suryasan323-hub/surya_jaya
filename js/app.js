@@ -1,8 +1,22 @@
-/* =========================================================
-   Pangkas Rambut Surya Jaya - Application Logic
-   ========================================================= */
+/* ============================================================================
+   FILE: js/app.js
+   FUNGSI UTAMA:
+   Mengatur seluruh interaktivitas website Pangkas Rambut Surya Jaya pada sisi
+   pengunjung (client-side) secara aman tanpa menyimpan data sensitif ke server.
+
+   FITUR DI DALAM FILE INI:
+   1. Jam waktu Indonesia Barat (WIB / Asia/Jakarta) & status buka/tutup real-time.
+   2. Render dinamis Linimasa Sejarah, 2 Kartu Cabang + Maps, Daftar Harga + Filter,
+      Panduan Kunjungan Cabang, & 5 Pertanyaan Umum (FAQ).
+   3. Pilihan fleksibel dari kartu harga: arahkan ke Cek Antrean atau Home Service Pagi.
+   4. Validasi formulir inline berbahasa Indonesia (nama, no HP Indonesia, tanggal WIB).
+   5. Penyusun 3 template pesan WhatsApp otomatis + tombol "Salin Pesan WA" cadangan.
+   6. Modal konfirmasi aksesibel lengkap dengan focus trap (Tab/Shift+Tab) & cetak.
+   7. Penyimpanan riwayat ringkas yang aman privasi di localStorage (tanpa alamat/HP).
+   ============================================================================ */
 
 (() => {
+  // Mengambil data konfigurasi dari window.SURYA_JAYA_DATA (didefinisikan di js/data.js)
   const {
     WHATSAPP_NUMBER,
     DISPLAY_PHONE,
@@ -14,19 +28,30 @@
     FAQS
   } = window.SURYA_JAYA_DATA;
 
+  // Konstanta zona waktu & kunci penyimpanan lokal aman di browser pengunjung
   const JAKARTA_TZ = "Asia/Jakarta";
   const STORAGE_KEY_HS = "sj_hs_history_safe_v1";
   const MAX_HISTORY_ITEMS = 6;
 
+  // State global aplikasi untuk melacak pilihan tab aktif, riwayat lokal, & fokus modal
   const state = {
     activeBranchId: BRANCHES[0].id,
     activeCategory: "all",
     activeHsMode: "morning",
     homeServices: loadHomeServices(),
-    lastFocusedElement: null
+    lastFocusedElement: null,
+    activeModalWaText: ""
   };
 
-  /* ---------------- Utilities ---------------- */
+  /* --------------------------------------------------------------------------
+     BAGIAN 1: FUNGSI UTILITAS KEAMANAN, FORMAT & WAKTU WIB
+     -------------------------------------------------------------------------- */
+
+  /**
+   * Mengamankan string sebelum dimasukkan ke innerHTML untuk mencegah XSS.
+   * Input : str (string/nilai apa saja)
+   * Output: string aman dengan karakter HTML (&, <, >, ", ') yang sudah di-escape.
+   */
   function escapeHtml(str) {
     return String(str ?? "")
       .replace(/&/g, "&amp;")
@@ -36,10 +61,21 @@
       .replace(/'/g, "&#39;");
   }
 
+  /**
+   * Membersihkan nomor telepon sehingga hanya menyisakan angka (dipakai untuk URL wa.me/tel).
+   * Input : num (string nomor telepon)
+   * Output: string digit 0-9 saja.
+   */
   function sanitizePhoneDigits(num) {
     return String(num ?? "").replace(/[^0-9]/g, "");
   }
 
+  /**
+   * Memvalidasi bahwa URL eksternal menggunakan protokol HTTPS yang aman.
+   * Kenapa dipakai: Mencegah injeksi URL berbahaya seperti javascript: atau data:.
+   * Input : url (string URL)
+   * Output: boolean (true jika valid dan berprotokol https:)
+   */
   function isSafeHttpsUrl(url) {
     try {
       const parsed = new URL(String(url ?? ""));
@@ -49,19 +85,40 @@
     }
   }
 
+  /**
+   * Mengembalikan URL aman atau fallback "#" jika protokol tidak valid.
+   * Input : url (string), fallback (string default "#")
+   * Output: string URL tervalidasi.
+   */
   function safeHref(url, fallback = "#") {
     return isSafeHttpsUrl(url) ? url : fallback;
   }
 
+  /**
+   * Memeriksa format nomor WhatsApp seluler Indonesia (awalan 08, 628, atau +628).
+   * Input : phone (string input pengguna)
+   * Output: boolean (true jika sesuai panjang 10-14 digit nomor seluler Indonesia)
+   */
   function isValidIndoPhone(phone) {
     const cleaned = String(phone ?? "").replace(/[\s\-()]/g, "");
     return /^(\+62|62|0)8[1-9][0-9]{7,11}$/.test(cleaned);
   }
 
+  /**
+   * Memformat angka ke tampilan mata uang Rupiah Indonesia.
+   * Input : amount (number)
+   * Output: string contoh "Rp25.000".
+   */
   function formatRupiah(amount) {
     return "Rp" + Number(amount || 0).toLocaleString("id-ID");
   }
 
+  /**
+   * Mengubah objek Date menjadi jam lokal WIB (Asia/Jakarta) lengkap dengan detik.
+   * Kenapa dipakai: Pengunjung dari zona WITA/WIT tetap melihat jam buka cabang dalam WIB.
+   * Input : dateInput (Date/timestamp)
+   * Output: string format "HH:MM:SS WIB".
+   */
   function formatTimeWib(dateInput) {
     const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
     const formatted = new Intl.DateTimeFormat("id-ID", {
@@ -74,6 +131,11 @@
     return formatted.replace(/\./g, ":") + " WIB";
   }
 
+  /**
+   * Mengambil angka jam saat ini (0-23) berdasarkan zona waktu Jakarta (WIB).
+   * Input : date (Date, default waktu sekarang)
+   * Output: number jam (0 sampai 23).
+   */
   function getJakartaHour(date = new Date()) {
     const parts = new Intl.DateTimeFormat("en-US", {
       timeZone: JAKARTA_TZ,
@@ -85,6 +147,12 @@
     return h === 24 ? 0 : h;
   }
 
+  /**
+   * Mengambil tanggal hari ini dalam format YYYY-MM-DD sesuai zona waktu WIB.
+   * Kenapa dipakai: Untuk nilai atribut min="" pada input tanggal Home Service.
+   * Input : date (Date)
+   * Output: string "YYYY-MM-DD".
+   */
   function getTodayWibDateString(date = new Date()) {
     const parts = new Intl.DateTimeFormat("en-CA", {
       timeZone: JAKARTA_TZ,
@@ -98,30 +166,60 @@
     return `${y}-${m}-${d}`;
   }
 
+  /**
+   * Mencari objek cabang berdasarkan ID cabang.
+   * Input : id (string, contoh "cabang-1")
+   * Output: objek cabang (fallback ke cabang pertama jika tidak ditemukan).
+   */
   function getBranchById(id) {
     return BRANCHES.find((b) => b.id === id) || BRANCHES[0];
   }
 
+  /**
+   * Mencari objek layanan berdasarkan ID layanan.
+   * Input : id (string, contoh "svc-dewasa")
+   * Output: objek layanan (fallback ke layanan pertama jika tidak ditemukan).
+   */
   function getServiceById(id) {
     return SERVICES.find((s) => s.id === id) || SERVICES[0];
   }
 
+  /**
+   * Menentukan apakah suatu cabang sedang buka berdasarkan jam WIB saat ini.
+   * Input : branch (objek cabang), date (Date)
+   * Output: boolean (true jika buka).
+   */
   function isBranchOpen(branch, date = new Date()) {
     const hour = getJakartaHour(date);
     return hour >= branch.openHour && hour < branch.closeHour;
   }
 
+  /**
+   * Memformat rentang jam operasional cabang menjadi teks ringkas.
+   * Input : branch (objek cabang)
+   * Output: string contoh "07:00 – 22:00 WIB".
+   */
   function formatBranchHoursRange(branch) {
     const open = String(branch.openHour).padStart(2, "0") + ":00";
     const close = String(branch.closeHour).padStart(2, "0") + ":00";
     return `${open} – ${close} WIB`;
   }
 
+  /**
+   * Membuat kode referensi acak pendek untuk ringkasan pesan Home Service.
+   * Input : prefix (string, misal "HSP" atau "HSB")
+   * Output: string contoh "HSP-482".
+   */
   function generateRefCode(prefix) {
     const suffix = String(Math.floor(100 + Math.random() * 900));
     return `${prefix}-${suffix}`;
   }
 
+  /**
+   * Menampilkan notifikasi mengambang (toast) sementara selama 3,8 detik.
+   * Input : message (string), type ("info" | "success" | "error")
+   * Output: tidak ada (memperbarui DOM #toastContainer).
+   */
   function showToast(message, type = "info") {
     const container = document.getElementById("toastContainer");
     if (!container) return;
@@ -134,7 +232,48 @@
     }, 3800);
   }
 
-  /* ---------------- Inline Form Validation Helpers ---------------- */
+  /**
+   * Menyalin teks ke clipboard dengan fallback textarea untuk browser lama/terbatas.
+   * Kenapa dipakai: Cadangan jika tombol wa.me diblokir in-app browser (IG/TikTok) atau desktop.
+   * Input : text (string yang akan disalin)
+   * Output: Promise<boolean> (true jika berhasil menyalin).
+   */
+  async function copyTextToClipboard(text) {
+    if (!text) return false;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (_) {
+      // Lanjut ke fallback execCommand di bawah
+    }
+
+    try {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.left = "-9999px";
+      document.body.appendChild(textarea);
+      textarea.select();
+      const copied = document.execCommand("copy");
+      document.body.removeChild(textarea);
+      return copied;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /* --------------------------------------------------------------------------
+     BAGIAN 2: VALIDASI FORMULIR INLINE
+     -------------------------------------------------------------------------- */
+
+  /**
+   * Menghapus seluruh pesan dan tanda merah error pada suatu formulir.
+   * Input : form (HTMLFormElement)
+   * Output: tidak ada.
+   */
   function clearFormErrors(form) {
     if (!form) return;
     form.querySelectorAll(".field-error").forEach((el) => {
@@ -146,6 +285,11 @@
     });
   }
 
+  /**
+   * Menandai satu input sebagai tidak valid dan menampilkan pesan error di bawahnya.
+   * Input : inputId (string ID elemen input), message (string pesan kesalahan)
+   * Output: tidak ada.
+   */
   function setFieldError(inputId, message) {
     const input = document.getElementById(inputId);
     const errEl = document.getElementById(`err-${inputId}`);
@@ -158,6 +302,11 @@
     }
   }
 
+  /**
+   * Memindahkan fokus kursor ke kolom pertama yang error agar pengguna langsung memperbaikinya.
+   * Input : form (HTMLFormElement)
+   * Output: tidak ada.
+   */
   function focusFirstInvalid(form) {
     const first = form?.querySelector(".is-invalid");
     if (first && typeof first.focus === "function") {
@@ -165,7 +314,16 @@
     }
   }
 
-  /* ---------------- Privacy-Safe Local Storage ---------------- */
+  /* --------------------------------------------------------------------------
+     BAGIAN 3: PENYIMPANAN LOKAL AMAN PRIVASI (LOCALSTORAGE)
+     Catatan: Tidak menyimpan nomor HP maupun alamat rumah lengkap pelanggan.
+     -------------------------------------------------------------------------- */
+
+  /**
+   * Membaca riwayat ringkasan catatan Home Service dari localStorage browser.
+   * Input : tidak ada
+   * Output: Array objek ringkasan (maksimal MAX_HISTORY_ITEMS item).
+   */
   function loadHomeServices() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY_HS);
@@ -177,6 +335,11 @@
     }
   }
 
+  /**
+   * Menyimpan ringkasan catatan Home Service ke localStorage dengan aman.
+   * Input : tidak ada (membaca state.homeServices)
+   * Output: tidak ada.
+   */
   function saveHomeServices() {
     try {
       localStorage.setItem(
@@ -184,28 +347,50 @@
         JSON.stringify(state.homeServices.slice(0, MAX_HISTORY_ITEMS))
       );
     } catch (_) {
-      // Storage may be blocked in strict private browsing; ignore gracefully.
+      // Abaikan jika browser memblokir localStorage (misal mode private ketat)
     }
   }
 
+  /**
+   * Menghapus seluruh riwayat catatan Home Service dari perangkat pengguna.
+   * Input : tidak ada
+   * Output: tidak ada (memperbarui tampilan daftar riwayat dan menampilkan toast).
+   */
   function clearHomeServices() {
     state.homeServices = [];
     try {
       localStorage.removeItem(STORAGE_KEY_HS);
     } catch (_) {
-      // Ignore storage errors.
+      // Abaikan error storage
     }
     renderHomeServiceHistory();
     showToast("Riwayat catatan di perangkat ini telah dihapus.", "info");
   }
 
-  /* ---------------- WhatsApp Message Builders ---------------- */
-  function buildWaLink(phoneNumber, lines) {
+  /* --------------------------------------------------------------------------
+     BAGIAN 4: PENYUSUN 3 TEMPLATE PESAN WHATSAPP (URL + TEKS MENTAH)
+     -------------------------------------------------------------------------- */
+
+  /**
+   * Menggabungkan nomor WA dan baris teks menjadi URL https://wa.me/... serta teks mentahnya.
+   * Input : phoneNumber (string), lines (Array<string>)
+   * Output: objek { url: string, text: string }.
+   */
+  function buildWaPayload(phoneNumber, lines) {
     const digits = sanitizePhoneDigits(phoneNumber) || sanitizePhoneDigits(WHATSAPP_NUMBER);
-    return `https://wa.me/${digits}?text=${encodeURIComponent(lines.join("\n"))}`;
+    const text = lines.join("\n");
+    return {
+      url: `https://wa.me/${digits}?text=${encodeURIComponent(text)}`,
+      text
+    };
   }
 
-  function buildQueueInquiryWaUrl({
+  /**
+   * Template WA #1: Menyusun pesan tanya kondisi antrean fleksibel (tanpa slot jam kaku).
+   * Input : objek { branchId, serviceId, arrivalWindow, customerName, customerPhone, notes }
+   * Output: objek { url: string, text: string }.
+   */
+  function buildQueueInquiryWaPayload({
     branchId,
     serviceId = null,
     arrivalWindow = "",
@@ -229,10 +414,15 @@
     if (notes) lines.push(`• Catatan: ${notes}`);
     lines.push("Apakah sekarang sedang ramai atau masih longgar untuk datang? Terima kasih.");
 
-    return buildWaLink(branch.waNumber, lines);
+    return buildWaPayload(branch.waNumber, lines);
   }
 
-  function buildMorningHomeServiceWaUrl(order) {
+  /**
+   * Template WA #2: Menyusun pesan pengajuan Home Service Perorangan (Khusus Pagi Hari).
+   * Input : order (objek pesanan pagi dari form #homeServiceMorningForm)
+   * Output: objek { url: string, text: string }.
+   */
+  function buildMorningHomeServiceWaPayload(order) {
     const branch = getBranchById(order.branchId);
     const lines = [
       "[HOME SERVICE PAGI]",
@@ -243,15 +433,25 @@
       `• No. WA: ${order.phone}`,
       `• Cabang Terdekat: ${branch.name}`,
       `• Tanggal & Jam Pagi: ${order.date} pukul ${order.time} WIB`,
-      `• Perkiraan Jarak: ${order.distanceNote || "Mohon dicek dari alamat"}`,
+      `• Perkiraan Jarak: ${order.distanceNote || "Mohon dicek dari alamat"}`
+    ];
+    if (order.serviceNote) {
+      lines.push(`• Kebutuhan Layanan: ${order.serviceNote}`);
+    }
+    lines.push(
       `• Alamat Lengkap: ${order.address}`,
       `• Ketentuan Tarif: Potong rambut mulai ${formatRupiah(HOME_SERVICE_MORNING_RULES.basePrice)} + ongkos jarak sesuai kesepakatan.`,
       "Mohon konfirmasi ketersediaan jadwal pagi dan kesepakatan ongkos jaraknya. Terima kasih."
-    ];
-    return buildWaLink(branch.waNumber, lines);
+    );
+    return buildWaPayload(branch.waNumber, lines);
   }
 
-  function buildBoronganHomeServiceWaUrl(order) {
+  /**
+   * Template WA #3: Menyusun pesan diskusi Home Service Borongan / Grup / Hotel / Acara.
+   * Input : order (objek pesanan borongan dari form #homeServiceBoronganForm)
+   * Output: objek { url: string, text: string }.
+   */
+  function buildBoronganHomeServiceWaPayload(order) {
     const lines = [
       "[HOME SERVICE BORONGAN]",
       "Halo Pangkas Rambut Surya Jaya,",
@@ -265,15 +465,26 @@
       `• Alamat / Lokasi: ${order.address}`,
       "Mohon informasi ketersediaan waktu fleksibel dan diskusi harga borongannya. Terima kasih."
     ];
-    return buildWaLink(WHATSAPP_NUMBER, lines);
+    return buildWaPayload(WHATSAPP_NUMBER, lines);
   }
 
-  /* ---------------- Rendering ---------------- */
+  /* --------------------------------------------------------------------------
+     BAGIAN 5: FUNGSI RENDER ANTARMUKA DINAMIS
+     -------------------------------------------------------------------------- */
+
+  /**
+   * Memperbarui teks jam digital real-time WIB di kartu Hero.
+   * Input / Output: tidak ada.
+   */
   function renderClock() {
     const el = document.getElementById("liveClock");
     if (el) el.textContent = formatTimeWib(new Date());
   }
 
+  /**
+   * Merender profil & 4 milestone sejarah bisnis (2005, 2022, 2024, Sekarang) ke section #tentang.
+   * Input / Output: tidak ada.
+   */
   function renderBrandStory() {
     const summaryEl = document.getElementById("brandStorySummary");
     const teamNoteEl = document.getElementById("teamCoverageNote");
@@ -298,13 +509,17 @@
     }
   }
 
+  /**
+   * Merender ringkasan status buka/tutup & tautan Maps/WA cepat 2 cabang di kartu Hero.
+   * Input / Output: tidak ada.
+   */
   function renderHeroSummary() {
     const container = document.getElementById("heroBranchSummary");
     if (!container) return;
 
     container.innerHTML = BRANCHES.map((branch) => {
       const open = isBranchOpen(branch);
-      const waUrl = buildQueueInquiryWaUrl({ branchId: branch.id });
+      const waPayload = buildQueueInquiryWaPayload({ branchId: branch.id });
       const mapsHref = safeHref(branch.mapsUrl);
 
       return `
@@ -320,19 +535,23 @@
           </div>
           <div class="branch-mini-actions">
             <a href="${escapeHtml(mapsHref)}" target="_blank" rel="noopener noreferrer" class="mini-link">Maps</a>
-            <a href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" class="mini-link mini-link-wa">WA</a>
+            <a href="${escapeHtml(safeHref(waPayload.url))}" target="_blank" rel="noopener noreferrer" class="mini-link mini-link-wa">WA</a>
           </div>
         </div>
       `;
     }).join("");
   }
 
+  /**
+   * Merender kartu lengkap 2 lokasi cabang di section #cabang serta daftar cabang di footer.
+   * Input / Output: tidak ada.
+   */
   function renderBranches() {
     const grid = document.getElementById("branchesGrid");
     if (grid) {
       grid.innerHTML = BRANCHES.map((branch) => {
         const open = isBranchOpen(branch);
-        const waCheckUrl = buildQueueInquiryWaUrl({ branchId: branch.id });
+        const waCheckPayload = buildQueueInquiryWaPayload({ branchId: branch.id });
         const mapsHref = safeHref(branch.mapsUrl);
         const sharelocHref = safeHref(branch.sharelocWaUrl);
         const waDigits = sanitizePhoneDigits(branch.waNumber || WHATSAPP_NUMBER);
@@ -371,7 +590,7 @@
                 <a href="${escapeHtml(mapsHref)}" target="_blank" rel="noopener noreferrer" class="btn btn-crimson btn-sm">
                   Buka di Google Maps
                 </a>
-                <a href="${escapeHtml(waCheckUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-navy btn-sm">
+                <a href="${escapeHtml(safeHref(waCheckPayload.url))}" target="_blank" rel="noopener noreferrer" class="btn btn-navy btn-sm">
                   Tanya Antrean via WA
                 </a>
                 <button type="button" class="btn btn-outline-dark btn-sm" data-select-branch="${escapeHtml(branch.id)}">
@@ -402,6 +621,11 @@
     }
   }
 
+  /**
+   * Merender daftar harga layanan sesuai kategori aktif dan menyediakan 2 tombol aksi
+   * agar pengunjung bisa memilih layanan untuk Cek Antrean di toko atau Home Service Pagi.
+   * Input / Output: tidak ada.
+   */
   function renderPricing() {
     const grid = document.getElementById("pricingGrid");
     if (!grid) return;
@@ -425,14 +649,23 @@
             <span class="price-amount">${formatRupiah(svc.price)}</span>
             <span class="price-duration">Estimasi ±${svc.durationMin} menit</span>
           </div>
-          <button type="button" class="btn btn-outline-dark btn-xs" data-pick-service="${escapeHtml(svc.id)}">
-            Pilih Layanan
-          </button>
+          <div class="price-card-actions">
+            <button type="button" class="btn btn-outline-dark btn-xs" data-pick-service="${escapeHtml(svc.id)}">
+              Cek Antrean
+            </button>
+            <button type="button" class="btn btn-ghost btn-xs" data-pick-hs="${escapeHtml(svc.id)}">
+              Home Service
+            </button>
+          </div>
         </div>
       </article>
     `).join("");
   }
 
+  /**
+   * Merender tab cabang dan isi panel Panduan Kunjungan di section #antrean.
+   * Input / Output: tidak ada.
+   */
   function renderBranchGuide() {
     const tabsEl = document.getElementById("queueBranchTabs");
     if (tabsEl) {
@@ -497,6 +730,10 @@
     if (sharelocLink) sharelocLink.href = safeHref(branch.sharelocWaUrl);
   }
 
+  /**
+   * Merender 5 Pertanyaan Umum (FAQ) dari data.js agar selalu sinkron dengan fallback HTML.
+   * Input / Output: tidak ada.
+   */
   function renderFaqs() {
     const listEl = document.getElementById("faqList");
     if (!listEl || !Array.isArray(FAQS)) return;
@@ -508,6 +745,10 @@
     `).join("");
   }
 
+  /**
+   * Mengisi opsi pilihan cabang dan layanan pada elemen <select> di formulir.
+   * Input / Output: tidak ada.
+   */
   function populateFormSelects() {
     const branchSelects = [
       document.getElementById("bookingBranch"),
@@ -534,6 +775,10 @@
     updateBookingEstimate();
   }
 
+  /**
+   * Memperbarui kotak estimasi tarif & jam operasional cabang saat pilihan berubah.
+   * Input / Output: tidak ada.
+   */
   function updateBookingEstimate() {
     const branchId = document.getElementById("bookingBranch")?.value || state.activeBranchId;
     const serviceId = document.getElementById("bookingService")?.value || SERVICES[0].id;
@@ -546,6 +791,10 @@
     if (hoursEl) hoursEl.textContent = formatBranchHoursRange(branch);
   }
 
+  /**
+   * Merender daftar ringkasan catatan Home Service terakhir di perangkat pengguna.
+   * Input / Output: tidak ada.
+   */
   function renderHomeServiceHistory() {
     const listEl = document.getElementById("hsHistoryList");
     const badgeEl = document.getElementById("hsCountBadge");
@@ -573,6 +822,11 @@
     `).join("");
   }
 
+  /**
+   * Mengganti tab formulir Home Service antara mode Perorangan Pagi dan Borongan/Grup.
+   * Input : mode ("morning" | "borongan")
+   * Output: tidak ada.
+   */
   function switchHomeServiceMode(mode) {
     state.activeHsMode = mode === "borongan" ? "borongan" : "morning";
     document.querySelectorAll("[data-hs-mode]").forEach((btn) => {
@@ -587,14 +841,38 @@
     if (boronganForm) boronganForm.classList.toggle("hidden", state.activeHsMode !== "borongan");
   }
 
-  /* ---------------- Modals (CSP-Safe, Accessible) ---------------- */
-  function openModal(htmlContent) {
+  /* --------------------------------------------------------------------------
+     BAGIAN 6: MODAL KONFIRMASI (AMAN CSP, FOCUS TRAP TAB/SHIFT+TAB, & SALIN WA)
+     -------------------------------------------------------------------------- */
+
+  /**
+   * Mengambil daftar elemen fokusabel yang sedang terlihat di dalam kartu modal.
+   * Input : container (HTMLElement)
+   * Output: Array<HTMLElement>.
+   */
+  function getModalFocusableElements(container) {
+    if (!container) return [];
+    const selector = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    return Array.from(container.querySelectorAll(selector)).filter(
+      (el) => el.offsetParent !== null
+    );
+  }
+
+  /**
+   * Membuka modal konfirmasi, menyimpan teks pesan WA aktif untuk tombol Salin,
+   * memasang event tombol Cetak & Salin Pesan WA, dan memindahkan fokus ke dalam modal.
+   * Input : htmlContent (string HTML isi modal), waPlainText (string teks WA untuk disalin)
+   * Output: tidak ada.
+   */
+  function openModal(htmlContent, waPlainText = "") {
     const backdrop = document.getElementById("ticketModal");
     const body = document.getElementById("modalBody");
     const closeBtn = document.getElementById("modalCloseBtn");
     if (!backdrop || !body) return;
 
     state.lastFocusedElement = document.activeElement;
+    state.activeModalWaText = waPlainText;
+
     body.innerHTML = htmlContent;
     backdrop.classList.remove("hidden");
 
@@ -603,22 +881,48 @@
       printBtn.addEventListener("click", () => window.print());
     }
 
+    const copyBtn = document.getElementById("btnCopyWaMessage");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", async () => {
+        const ok = await copyTextToClipboard(state.activeModalWaText);
+        if (ok) {
+          copyBtn.textContent = "Tersalin!";
+          showToast("Teks pesan WhatsApp berhasil disalin.", "success");
+          setTimeout(() => {
+            copyBtn.textContent = "Salin Pesan WA";
+          }, 2200);
+        } else {
+          showToast("Gagal menyalin otomatis. Silakan gunakan tombol Kirim WhatsApp.", "error");
+        }
+      });
+    }
+
     if (closeBtn && typeof closeBtn.focus === "function") {
       closeBtn.focus();
     }
   }
 
+  /**
+   * Menutup modal konfirmasi dan mengembalikan fokus keyboard ke tombol pemicu awal.
+   * Input / Output: tidak ada.
+   */
   function closeModal() {
     const backdrop = document.getElementById("ticketModal");
     if (backdrop && !backdrop.classList.contains("hidden")) {
       backdrop.classList.add("hidden");
+      state.activeModalWaText = "";
       if (state.lastFocusedElement && typeof state.lastFocusedElement.focus === "function") {
         state.lastFocusedElement.focus();
       }
     }
   }
 
-  function showQueueInquiryModal(inquiry, waUrl) {
+  /**
+   * Menampilkan modal ringkasan pertanyaan antrean (Template WA #1).
+   * Input : inquiry (objek data formulir antrean), waPayload ({ url, text })
+   * Output: tidak ada.
+   */
+  function showQueueInquiryModal(inquiry, waPayload) {
     const branch = getBranchById(inquiry.branchId);
     const svc = getServiceById(inquiry.serviceId);
     const telDigits = sanitizePhoneDigits(branch.waNumber || WHATSAPP_NUMBER);
@@ -638,18 +942,24 @@
         ${inquiry.notes ? `<div class="receipt-row"><span>Catatan</span><strong>${escapeHtml(inquiry.notes)}</strong></div>` : ""}
       </div>
       <div class="modal-actions">
-        <a href="${escapeHtml(safeHref(waUrl))}" target="_blank" rel="noopener noreferrer" class="btn btn-crimson btn-sm">
+        <a href="${escapeHtml(safeHref(waPayload.url))}" target="_blank" rel="noopener noreferrer" class="btn btn-crimson btn-sm">
           Kirim via WhatsApp Sekarang
         </a>
+        <button type="button" class="btn btn-navy btn-sm" id="btnCopyWaMessage">Salin Pesan WA</button>
         <a href="tel:+${escapeHtml(telDigits)}" class="btn btn-outline-dark btn-sm">
           Telepon ${escapeHtml(DISPLAY_PHONE)}
         </a>
         <button type="button" class="btn btn-ghost btn-sm" id="btnPrintSummary">Cetak</button>
       </div>
-    `);
+    `, waPayload.text);
   }
 
-  function showMorningHomeServiceModal(order, waUrl) {
+  /**
+   * Menampilkan modal ringkasan pengajuan Home Service Pagi (Template WA #2).
+   * Input : order (objek pesanan pagi), waPayload ({ url, text })
+   * Output: tidak ada.
+   */
+  function showMorningHomeServiceModal(order, waPayload) {
     const branch = getBranchById(order.branchId);
     const telDigits = sanitizePhoneDigits(branch.waNumber || WHATSAPP_NUMBER);
 
@@ -664,22 +974,29 @@
         <div class="receipt-row"><span>Cabang Terdekat</span><strong>${escapeHtml(branch.name)}</strong></div>
         <div class="receipt-row"><span>Jadwal Pagi</span><strong>${escapeHtml(order.date)} &bull; ${escapeHtml(order.time)} WIB</strong></div>
         <div class="receipt-row"><span>Perkiraan Jarak</span><strong>${escapeHtml(order.distanceNote || "-")}</strong></div>
+        ${order.serviceNote ? `<div class="receipt-row"><span>Kebutuhan Layanan</span><strong>${escapeHtml(order.serviceNote)}</strong></div>` : ""}
         <div class="receipt-row"><span>Alamat</span><strong>${escapeHtml(order.address)}</strong></div>
         <div class="receipt-row"><span>Ketentuan Tarif</span><strong class="font-mono">Mulai Rp35.000 + ongkos jarak</strong></div>
       </div>
       <div class="modal-actions">
-        <a href="${escapeHtml(safeHref(waUrl))}" target="_blank" rel="noopener noreferrer" class="btn btn-crimson btn-sm">
+        <a href="${escapeHtml(safeHref(waPayload.url))}" target="_blank" rel="noopener noreferrer" class="btn btn-crimson btn-sm">
           Kirim via WhatsApp (${escapeHtml(DISPLAY_PHONE)})
         </a>
+        <button type="button" class="btn btn-navy btn-sm" id="btnCopyWaMessage">Salin Pesan WA</button>
         <a href="tel:+${escapeHtml(telDigits)}" class="btn btn-outline-dark btn-sm">
           Telepon
         </a>
         <button type="button" class="btn btn-ghost btn-sm" id="btnPrintSummary">Cetak</button>
       </div>
-    `);
+    `, waPayload.text);
   }
 
-  function showBoronganHomeServiceModal(order, waUrl) {
+  /**
+   * Menampilkan modal ringkasan diskusi Home Service Borongan (Template WA #3).
+   * Input : order (objek pesanan borongan), waPayload ({ url, text })
+   * Output: tidak ada.
+   */
+  function showBoronganHomeServiceModal(order, waPayload) {
     const telDigits = sanitizePhoneDigits(WHATSAPP_NUMBER);
 
     openModal(`
@@ -696,19 +1013,28 @@
         <div class="receipt-row"><span>Alamat / Lokasi</span><strong>${escapeHtml(order.address)}</strong></div>
       </div>
       <div class="modal-actions">
-        <a href="${escapeHtml(safeHref(waUrl))}" target="_blank" rel="noopener noreferrer" class="btn btn-navy btn-sm">
+        <a href="${escapeHtml(safeHref(waPayload.url))}" target="_blank" rel="noopener noreferrer" class="btn btn-navy btn-sm">
           Diskusikan di WhatsApp (${escapeHtml(DISPLAY_PHONE)})
         </a>
+        <button type="button" class="btn btn-crimson btn-sm" id="btnCopyWaMessage">Salin Pesan WA</button>
         <a href="tel:+${escapeHtml(telDigits)}" class="btn btn-outline-dark btn-sm">
           Telepon
         </a>
         <button type="button" class="btn btn-ghost btn-sm" id="btnPrintSummary">Cetak</button>
       </div>
-    `);
+    `, waPayload.text);
   }
 
-  /* ---------------- Event Listeners ---------------- */
+  /* --------------------------------------------------------------------------
+     BAGIAN 7: EVENT LISTENERS & INTERAKSI PENGGUNA
+     -------------------------------------------------------------------------- */
+
+  /**
+   * Mendaftarkan seluruh event listener UI (navigasi, filter, form, modal, & keyboard).
+   * Input / Output: tidak ada.
+   */
   function bindEvents() {
+    // 1. Toggle menu navigasi mobile (HP)
     const navToggle = document.getElementById("navToggle");
     const mainNav = document.getElementById("mainNav");
     if (navToggle && mainNav) {
@@ -724,7 +1050,7 @@
       });
     }
 
-    // Pricing category tabs
+    // 2. Filter kategori pada section Daftar Harga
     document.querySelectorAll(".filter-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.activeCategory = btn.dataset.category;
@@ -737,18 +1063,19 @@
       });
     });
 
-    // Home service mode switcher
+    // 3. Pengalih tab Home Service (Perorangan Pagi vs Borongan/Grup)
     document.querySelectorAll("[data-hs-mode]").forEach((btn) => {
       btn.addEventListener("click", () => {
         switchHomeServiceMode(btn.dataset.hsMode);
       });
     });
 
-    // Clear local HS history
+    // 4. Tombol hapus riwayat catatan lokal
     document.getElementById("btnClearHsHistory")?.addEventListener("click", clearHomeServices);
 
-    // Delegated clicks
+    // 5. Delegasi klik untuk pemilihan cabang, pilih layanan ke Antrean, dan pilih layanan ke Home Service
     document.addEventListener("click", (e) => {
+      // Tombol "Panduan Kunjungan" di kartu cabang
       const branchBtn = e.target.closest("[data-select-branch]");
       if (branchBtn) {
         const bId = branchBtn.dataset.selectBranch;
@@ -761,17 +1088,33 @@
         return;
       }
 
+      // Tombol "Cek Antrean" pada kartu daftar harga
       const pickSvcBtn = e.target.closest("[data-pick-service]");
       if (pickSvcBtn) {
         const svcId = pickSvcBtn.dataset.pickService;
         const bookingSvc = document.getElementById("bookingService");
         if (bookingSvc) bookingSvc.value = svcId;
         updateBookingEstimate();
-        showToast(`Layanan "${getServiceById(svcId).name}" dipilih untuk tanya antrean.`, "success");
+        showToast(`"${getServiceById(svcId).name}" dipilih ke formulir Cek Antrean.`, "success");
         document.getElementById("antrean")?.scrollIntoView({ behavior: "smooth" });
         return;
       }
 
+      // Tombol "Home Service" pada kartu daftar harga (mengarahkan ke formulir Home Service Pagi)
+      const pickHsBtn = e.target.closest("[data-pick-hs]");
+      if (pickHsBtn) {
+        const svc = getServiceById(pickHsBtn.dataset.pickHs);
+        switchHomeServiceMode("morning");
+        const hsNoteInput = document.getElementById("hsMorningServiceNote");
+        if (hsNoteInput) {
+          hsNoteInput.value = `${svc.name} (Home Service Pagi mulai Rp35.000 + ongkos jarak)`;
+        }
+        showToast(`"${svc.name}" ditambahkan ke catatan Home Service Pagi.`, "success");
+        document.getElementById("home-service")?.scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+
+      // Tab cabang pada section Panduan Kunjungan
       const queueTab = e.target.closest("[data-queue-tab]");
       if (queueTab) {
         state.activeBranchId = queueTab.dataset.queueTab;
@@ -790,7 +1133,7 @@
 
     document.getElementById("bookingService")?.addEventListener("change", updateBookingEstimate);
 
-    // Quick direct queue WA check buttons
+    // 6. Tombol chat cepat WhatsApp tanpa mengisi form (untuk tanya ramai/sepi secara instan)
     function openQuickQueueWa() {
       const branchId = document.getElementById("bookingBranch")?.value || state.activeBranchId;
       const serviceId = document.getElementById("bookingService")?.value || null;
@@ -798,20 +1141,20 @@
       const customerName = document.getElementById("bookingName")?.value.trim() || "";
       const notes = document.getElementById("bookingNotes")?.value.trim() || "";
 
-      const waUrl = buildQueueInquiryWaUrl({
+      const waPayload = buildQueueInquiryWaPayload({
         branchId,
         serviceId,
         arrivalWindow,
         customerName,
         notes
       });
-      window.open(waUrl, "_blank", "noopener,noreferrer");
+      window.open(waPayload.url, "_blank", "noopener,noreferrer");
     }
 
     document.getElementById("btnQuickQueueWa")?.addEventListener("click", openQuickQueueWa);
     document.getElementById("guideQuickWaBtn")?.addEventListener("click", openQuickQueueWa);
 
-    // Queue inquiry submit
+    // 7. Submit Formulir Cek Antrean Fleksibel (Template WA #1)
     document.getElementById("queueInquiryForm")?.addEventListener("submit", (e) => {
       e.preventDefault();
       const form = e.currentTarget;
@@ -840,13 +1183,13 @@
       }
 
       const inquiry = { branchId, serviceId, arrivalWindow, customerName, customerPhone, notes };
-      const waUrl = buildQueueInquiryWaUrl(inquiry);
+      const waPayload = buildQueueInquiryWaPayload(inquiry);
 
-      showToast("Pesan siap! Klik tombol WhatsApp pada jendela konfirmasi bila tidak terbuka otomatis.", "success");
-      showQueueInquiryModal(inquiry, waUrl);
+      showToast("Ringkasan pesan siap! Klik tombol WhatsApp atau Salin Pesan pada jendela konfirmasi.", "success");
+      showQueueInquiryModal(inquiry, waPayload);
     });
 
-    // Clear inline error as user types
+    // Menghapus tanda error merah seketika saat pengguna mengetik ulang
     document.addEventListener("input", (e) => {
       const target = e.target;
       if (target && target.classList?.contains("is-invalid")) {
@@ -857,7 +1200,7 @@
       }
     });
 
-    // Mode A: Individual Morning Home Service submit
+    // 8. Submit Formulir Home Service Perorangan Pagi (Template WA #2)
     document.getElementById("homeServiceMorningForm")?.addEventListener("submit", (e) => {
       e.preventDefault();
       const form = e.currentTarget;
@@ -869,6 +1212,7 @@
       const time = document.getElementById("hsMorningTime").value;
       const branchId = document.getElementById("hsMorningBranch").value;
       const distanceNote = document.getElementById("hsMorningDistance").value.trim();
+      const serviceNote = document.getElementById("hsMorningServiceNote")?.value.trim() || "";
       const address = document.getElementById("hsMorningAddress").value.trim();
       const todayWib = getTodayWibDateString();
 
@@ -904,10 +1248,11 @@
         date,
         time,
         distanceNote,
+        serviceNote,
         address
       };
 
-      // Privacy-safe history: store only reference summary (NO phone & NO full address)
+      // Simpan ringkasan aman privasi ke localStorage (TANPA nomor HP & TANPA alamat rumah)
       state.homeServices.unshift({
         code: order.code,
         typeLabel: "Pagi (35k+)",
@@ -924,12 +1269,12 @@
       setDefaultHomeServiceDates();
       document.getElementById("hsMorningBranch").value = branchId;
 
-      const waUrl = buildMorningHomeServiceWaUrl(order);
-      showToast(`Ringkasan ${order.code} siap dikirim ke WhatsApp!`, "success");
-      showMorningHomeServiceModal(order, waUrl);
+      const waPayload = buildMorningHomeServiceWaPayload(order);
+      showToast(`Ringkasan ${order.code} siap dikirim! Klik tombol WhatsApp atau Salin Pesan.`, "success");
+      showMorningHomeServiceModal(order, waPayload);
     });
 
-    // Mode B: Group / Borongan Home Service submit
+    // 9. Submit Formulir Home Service Borongan / Grup (Template WA #3)
     document.getElementById("homeServiceBoronganForm")?.addEventListener("submit", (e) => {
       e.preventDefault();
       const form = e.currentTarget;
@@ -986,7 +1331,7 @@
         address
       };
 
-      // Privacy-safe history: store only reference summary (NO phone & NO full address)
+      // Simpan ringkasan aman privasi ke localStorage (TANPA nomor HP & TANPA alamat lokasi)
       state.homeServices.unshift({
         code: order.code,
         typeLabel: `Borongan (${peopleRaw} org)`,
@@ -1002,21 +1347,54 @@
       form.reset();
       setDefaultHomeServiceDates();
 
-      const waUrl = buildBoronganHomeServiceWaUrl(order);
-      showToast(`Ringkasan Borongan ${order.code} siap dikirim ke WhatsApp!`, "success");
-      showBoronganHomeServiceModal(order, waUrl);
+      const waPayload = buildBoronganHomeServiceWaPayload(order);
+      showToast(`Ringkasan Borongan ${order.code} siap! Klik tombol WhatsApp atau Salin Pesan.`, "success");
+      showBoronganHomeServiceModal(order, waPayload);
     });
 
-    // Modal close handlers
+    // 10. Kontrol tutup modal & focus trap aksesibilitas (Escape, backdrop click, Tab/Shift+Tab)
     document.getElementById("modalCloseBtn")?.addEventListener("click", closeModal);
     document.getElementById("ticketModal")?.addEventListener("click", (e) => {
       if (e.target.id === "ticketModal") closeModal();
     });
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeModal();
+      const backdrop = document.getElementById("ticketModal");
+      if (!backdrop || backdrop.classList.contains("hidden")) return;
+
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeModal();
+        return;
+      }
+
+      // Focus trap: menahan fokus Tab / Shift+Tab tetap di dalam .modal-card saat modal terbuka
+      if (e.key === "Tab") {
+        const modalCard = backdrop.querySelector(".modal-card");
+        const focusables = getModalFocusableElements(modalCard);
+        if (focusables.length === 0) return;
+
+        const firstEl = focusables[0];
+        const lastEl = focusables[focusables.length - 1];
+
+        if (e.shiftKey && document.activeElement === firstEl) {
+          e.preventDefault();
+          lastEl.focus();
+        } else if (!e.shiftKey && document.activeElement === lastEl) {
+          e.preventDefault();
+          firstEl.focus();
+        }
+      }
     });
   }
 
+  /* --------------------------------------------------------------------------
+     BAGIAN 8: INISIALISASI APLIKASI SAAT HALAMAN SELESAI DIMUAT
+     -------------------------------------------------------------------------- */
+
+  /**
+   * Mengatur nilai awal dan batas minimal tanggal input Home Service ke hari ini (WIB).
+   * Input / Output: tidak ada.
+   */
   function setDefaultHomeServiceDates() {
     const formatted = getTodayWibDateString();
     ["hsMorningDate", "hsGroupDate"].forEach((id) => {
@@ -1027,6 +1405,10 @@
     });
   }
 
+  /**
+   * Menjalankan seluruh fungsi render awal UI secara terpusat.
+   * Input / Output: tidak ada.
+   */
   function renderAll() {
     renderBrandStory();
     renderHeroSummary();
@@ -1037,6 +1419,11 @@
     renderFaqs();
   }
 
+  /**
+   * Titik masuk utama aplikasi saat DOMContentLoaded.
+   * Mengisi tahun footer (WIB), opsi dropdown, state awal, event listener, dan interval jam.
+   * Input / Output: tidak ada.
+   */
   function init() {
     const yearEl = document.getElementById("footerYear");
     if (yearEl) {
@@ -1051,6 +1438,7 @@
     renderAll();
     renderClock();
 
+    // Perbarui jam WIB setiap 1 detik & status buka/tutup cabang setiap 1 menit
     setInterval(renderClock, 1000);
     setInterval(() => {
       renderHeroSummary();

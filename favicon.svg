@@ -1,3 +1,8 @@
+<!-- =========================================================================
+     FILE: favicon.svg
+     FUNGSI UTAMA: Ikon tab browser berbentuk tiang barber Merah-Putih-Navy
+     khas Pangkas Rambut Asgar Surya Jaya.
+     ========================================================================= -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Pangkas Rambut Surya Jaya">
   <rect width="64" height="64" rx="14" fill="#142544"/>
   <defs>

@@ -1,7 +1,33 @@
+# ============================================================================
+# FILE: _headers
+# FUNGSI UTAMA:
+# Mengatur Security Headers HTTP dan Cache-Control aset statis untuk hosting
+# Cloudflare Pages atau Netlify. (Jika memakai Apache/cPanel, gunakan .htaccess).
+# ============================================================================
+
+# Aturan keamanan global untuk seluruh rute website
 /*
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  # HSTS tanpa 'preload' terlebih dahulu agar aman sebelum domain & subdomain permanen HTTPS
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; frame-src https://www.google.com; connect-src 'self'; base-uri 'self'; form-action 'self' https://wa.me;
+
+# Halaman utama HTML: cek ulang ke server agar pembaruan tarif/jam cepat terlihat
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Caching aset statis (CSS, JS, Ikon SVG, & Gambar OG) selama 7 hari untuk performa cepat
+/css/*
+  Cache-Control: public, max-age=604800
+
+/js/*
+  Cache-Control: public, max-age=604800
+
+/favicon.svg
+  Cache-Control: public, max-age=604800
+
+/og-image.png
+  Cache-Control: public, max-age=604800

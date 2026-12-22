@@ -1,11 +1,27 @@
-/* =========================================================
-   Pangkas Rambut Surya Jaya - Data & Konfigurasi Bisnis
-   ========================================================= */
+/* ============================================================================
+   FILE: js/data.js
+   FUNGSI UTAMA:
+   Menyimpan seluruh data statis dan konfigurasi bisnis Pangkas Rambut Surya Jaya
+   di satu tempat terpusat agar mudah dirawat tanpa mengubah struktur HTML/logika JS.
+
+   FITUR DI DALAM FILE INI:
+   1. Nomor kontak & WhatsApp resmi (WHATSAPP_NUMBER, DISPLAY_PHONE).
+   2. Data profil & linimasa sejarah bisnis dari 2005 sampai sekarang (BRAND_STORY).
+   3. Data 2 cabang resmi termasuk link Google Maps dan formasi kapster (BRANCHES).
+   4. Kategori dan daftar harga 5 layanan resmi (CATEGORY_LABELS, SERVICES).
+   5. Aturan tarif & jam layanan Home Service Pagi (HOME_SERVICE_MORNING_RULES).
+   6. Daftar 5 pertanyaan umum pelanggan (FAQS).
+   ============================================================================ */
 
 window.SURYA_JAYA_DATA = (() => {
+  // Nomor WhatsApp internasional (format wajib untuk tautan https://wa.me/...)
   const WHATSAPP_NUMBER = "6285717270276";
+
+  // Nomor telepon/WhatsApp format baca untuk ditampilkan di antarmuka pengguna
   const DISPLAY_PHONE = "0857-1727-0276";
 
+  // Profil sejarah perjalanan usaha (2005 -> 2022 -> 2024 -> Sekarang)
+  // Input: tidak ada | Output: objek ringkasan, daftar milestone linimasa, dan catatan tim kapster
   const BRAND_STORY = {
     tagline: "Pangkas Rambut Asgar (Asli Garut) • Sejak 2005",
     summary:
@@ -37,24 +53,26 @@ window.SURYA_JAYA_DATA = (() => {
         badge: "Layanan Lengkap",
         title: "2 Cabang & Home Service",
         detail:
-          "Melayani cukur dewasa, anak, jenggot/kumis, semir rambut di kedua cabang, serta Home Service Perorangan (pagi hari) dan Borongan (hotel/acara)."
+          "Melayani cukur dewasa, anak, jenggot/kumis, semir rambut di kedua cabang setiap hari, serta Home Service Perorangan (pagi hari) dan Borongan (hotel/acara)."
       }
     ],
     teamNote:
       "Total 3 kapster aktif di 2 cabang: Owner bersama 1 rekan kapster bertugas di Cabang 2 (Surya Jaya Dua), sementara tim kapster lainnya bergantian/shift di Cabang 1 (Surya Jaya) agar kedua gerai tetap terlayani dengan baik."
   };
 
+  // Daftar cabang resmi yang dirender ke kartu cabang, Hero, dropdown formulir, dan footer
+  // Catatan: Alamat teks Cabang 1 dipertahankan sesuai kondisi saat ini, sedangkan Cabang 2 memakai link Maps resmi terbaru.
   const BRANCHES = [
     {
       id: "cabang-1",
       shortLabel: "Cabang 1",
       tag: "Cabang 1 • Berdiri 2022",
       name: "Pangkas Rambut Surya Jaya",
-      // Ganti baris di bawah dengan alamat teks lengkap (nama jalan, kelurahan, kecamatan, kota)
+      // Alamat Cabang 1 dipertahankan sesuai data saat ini (terhubung ke Google Maps Cabang 1)
       address: "Titik lokasi lengkap tersedia di Google Maps Cabang 1",
       openHour: 7,
       closeHour: 22,
-      // Jam operasional resmi Cabang 1
+      // Jam operasional Cabang 1 (sesuai pengaturan saat ini)
       hoursLabel: "Setiap Hari • 07:00 – 22:00 WIB",
       capsterSetup: "Sistem shift / bergantian antar kapster (1 kapster aktif per giliran)",
       busyNote:
@@ -76,11 +94,11 @@ window.SURYA_JAYA_DATA = (() => {
       shortLabel: "Cabang 2",
       tag: "Cabang 2 • Berdiri 2024",
       name: "Pangkas Rambut Surya Jaya Dua",
-      // Ganti baris di bawah dengan alamat teks lengkap (nama jalan, kelurahan, kecamatan, kota)
+      // Alamat Cabang 2 terhubung langsung ke tautan Google Maps resmi Cabang 2
       address: "Titik lokasi lengkap tersedia di Google Maps Cabang 2",
       openHour: 7,
       closeHour: 22,
-      // Jam operasional resmi Cabang 2
+      // Jam operasional Cabang 2 (sesuai pengaturan saat ini)
       hoursLabel: "Setiap Hari • 07:00 – 22:00 WIB",
       capsterSetup: "Owner + 1 rekan kapster (pelayanan intensif & fleksibel)",
       busyNote:
@@ -89,7 +107,8 @@ window.SURYA_JAYA_DATA = (() => {
       phone: DISPLAY_PHONE,
       waNumber: WHATSAPP_NUMBER,
       facilities: ["Dikelola Owner & Rekan", "Buka 07:00–22:00", "Cukur Dewasa & Anak", "Home Service Pagi"],
-      mapsUrl: "https://share.google/CyjnJR6HgEh6d7YIn",
+      // Tautan Google Maps resmi Cabang 2 (Pangkas Rambut Surya Jaya Dua)
+      mapsUrl: "https://maps.app.goo.gl/DGaEtYwbMiGwcUV58",
       sharelocWaUrl:
         "https://wa.me/6285717270276?text=" +
         encodeURIComponent("[INFO LOKASI] Halo Pangkas Rambut Surya Jaya Dua, boleh share titik lokasi (shareloc) Cabang 2?"),
@@ -100,6 +119,7 @@ window.SURYA_JAYA_DATA = (() => {
     }
   ];
 
+  // Pemetaan kode kategori layanan ke label Bahasa Indonesia untuk filter dan badge kartu harga
   const CATEGORY_LABELS = {
     haircut: "Potong Rambut",
     grooming: "Jenggot & Kumis",
@@ -107,6 +127,7 @@ window.SURYA_JAYA_DATA = (() => {
     package: "Paket Hemat"
   };
 
+  // Daftar 5 layanan resmi Pangkas Rambut Surya Jaya beserta tarif (Rupiah) dan estimasi durasi
   const SERVICES = [
     {
       id: "svc-dewasa",
@@ -155,12 +176,14 @@ window.SURYA_JAYA_DATA = (() => {
     }
   ];
 
+  // Aturan tarif dasar & rentang jam khusus layanan Home Service Perorangan (Pagi Hari)
   const HOME_SERVICE_MORNING_RULES = {
     basePrice: 35000,
     windowLabel: "Khusus Pagi Hari (07:00 – 11:00 WIB)",
     note: "Tarif potong rambut panggilan mulai Rp35.000 + ongkos jarak yang disepakati bersama via WhatsApp."
   };
 
+  // Daftar 5 Pertanyaan Umum (FAQ) — disinkronkan dengan fallback HTML di index.html
   const FAQS = [
     {
       question: "Apakah bisa datang langsung (walk-in) tanpa chat WhatsApp dulu?",
@@ -185,10 +208,11 @@ window.SURYA_JAYA_DATA = (() => {
     {
       question: "Apakah data yang saya isi di formulir website disimpan di server?",
       answer:
-        "Tidak. Formulir di website ini hanya membantu menyusun pesan WhatsApp yang rapi agar langsung terkirim ke admin kami (0857-1727-0276). Kami juga tidak menyimpan alamat rumah lengkap Anda di penyimpanan browser."
+        "Tidak. Formulir di website ini hanya membantu menyusun pesan WhatsApp yang rapi agar langsung terkirim ke admin kami (0857-1727-0276). Kami juga tidak menyimpan alamat rumah lengkap maupun nomor HP Anda di penyimpanan browser."
     }
   ];
 
+  // Output modul global untuk dikonsumsi oleh js/app.js
   return {
     WHATSAPP_NUMBER,
     DISPLAY_PHONE,

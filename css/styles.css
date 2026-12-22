@@ -1,53 +1,78 @@
-/* =========================================================
-   Pangkas Rambut Surya Jaya - Asgar (Asli Garut) Stylesheet
-   Classic Red, White & Navy Barber Pole Identity
-   ========================================================= */
+/* ============================================================================
+   FILE: css/styles.css
+   FUNGSI UTAMA:
+   Mengatur seluruh tampilan visual, tata letak (layout), tema warna Asgar
+   (Merah - Putih - Navy), animasi, aksesibilitas fokus, dan responsivitas HP/Desktop.
 
+   IDENTITAS TEMA WARNA ASGAR (ASLI GARUT):
+   - Navy (#142544 / rgb(20, 37, 68)): Warna utama yang kokoh & maskulin untuk
+     latar bagian penting, header kartu, dan teks judul utama.
+   - Merah Crimson (#b8252b / rgb(184, 37, 43)): Warna khas tiang barber pole,
+     dipakai pada tombol aksi utama (CTA), badge penting, dan aksen garis.
+   - Putih Ivory (#fbf8f2) & Cream (#f2ece1): Latar hangat dan bersih agar mata
+     nyaman membaca daftar harga, timeline, dan formulir tanpa silau.
+   - Hijau WhatsApp (#168a4d): Khusus tombol mengambang Chat WA agar langsung
+     dikenali pengunjung.
+   ============================================================================ */
+
+/* --------------------------------------------------------------------------
+   1. VARIABEL TEMA & PALET WARNA GLOBAL (:root)
+   Tujuan: Memusatkan kode warna, font, radius sudut, dan bayangan agar konsisten.
+   -------------------------------------------------------------------------- */
 :root {
-  --navy: #142544;
-  --navy-deep: #0e1b33;
-  --navy-card: #1b3159;
+  /* Warna Primer Tiang Barber Asgar (Navy & Merah Crimson) */
+  --navy: #142544;            /* Biru dongker utama (kontras tinggi dengan putih/ivory) */
+  --navy-deep: #0e1b33;       /* Biru dongker gelap untuk footer, border, dan hover navy */
+  --navy-card: #1b3159;       /* Biru navy sedang untuk kartu di dalam section gelap */
 
-  --crimson: #b8252b;
-  --crimson-hover: #9d1d23;
-  --crimson-soft: rgba(184, 37, 43, 0.12);
+  --crimson: #b8252b;         /* Merah barber pole untuk tombol CTA utama & aksen Asgar */
+  --crimson-hover: #9d1d23;   /* Merah lebih gelap saat tombol disorot/hover */
+  --crimson-soft: rgba(184, 37, 43, 0.12); /* Merah transparan untuk latar badge/peringatan */
 
-  --wa-green: #168a4d;
-  --wa-green-hover: #12703f;
+  /* Warna Khusus Tombol WhatsApp Mengambang */
+  --wa-green: #168a4d;        /* Hijau WhatsApp berstandar kontras baik dengan teks putih */
+  --wa-green-hover: #12703f;  /* Hijau lebih gelap saat hover */
 
-  --ivory: #fbf8f2;
-  --cream: #f2ece1;
-  --white: #ffffff;
+  /* Warna Latar Terang & Hangat (Putih Gading / Krem) */
+  --ivory: #fbf8f2;           /* Latar utama halaman (putih gading hangat khas pangkas klasik) */
+  --cream: #f2ece1;           /* Latar selang-seling section antrean & kotak ringkasan */
+  --white: #ffffff;           /* Putih murni untuk kartu agar menonjol di atas ivory/navy */
 
-  --brass: #c59449;
-  --emerald: #198754;
+  /* Warna Aksen Pendukung & Status Buka/Tutup */
+  --brass: #c59449;           /* Emas kuningan klasik */
+  --emerald: #198754;         /* Hijau status "Buka" & toast sukses */
   --emerald-soft: rgba(25, 135, 84, 0.13);
-  --amber: #c2780a;
+  --amber: #c2780a;           /* Kuning-oranye peringatan jam sibuk */
   --amber-soft: rgba(194, 120, 10, 0.14);
 
-  --ink: #171c26;
-  --ink-muted: #4b5465;
-  --light-text: #f9f6ef;
-  --light-muted: #c8d2e3;
+  /* Warna Teks & Keterbacaan */
+  --ink: #171c26;             /* Hitam keabu-abuan untuk teks isi di latar terang */
+  --ink-muted: #4b5465;       /* Abu tua untuk subjudul/keterangan */
+  --light-text: #f9f6ef;      /* Putih gading untuk teks di latar navy gelap */
+  --light-muted: #c8d2e3;     /* Biru-abu terang untuk teks sekunder di latar navy */
 
+  /* Garis Batas (Border) */
   --border-light: rgba(20, 37, 68, 0.13);
   --border-navy: rgba(255, 255, 255, 0.15);
 
+  /* Tipografi: Serif klasik untuk judul, Sans modern untuk isi, Mono untuk jam/harga */
   --font-display: "Playfair Display", Georgia, serif;
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
+  /* Radius Sudut & Bayangan */
   --radius-sm: 8px;
   --radius-md: 14px;
   --radius-lg: 20px;
-
   --shadow-sm: 0 6px 18px rgba(20, 37, 68, 0.08);
   --shadow-lg: 0 20px 44px rgba(14, 27, 51, 0.22);
-
   --transition: 0.2s ease;
 }
 
-/* Reset & Base */
+/* --------------------------------------------------------------------------
+   2. RESET DASAR, AKSESIBILITAS & UTILITAS LAYOUT
+   Tujuan: Menyeragamkan box-sizing, smooth scroll, fokus keyboard, dan container.
+   -------------------------------------------------------------------------- */
 *,
 *::before,
 *::after {
@@ -66,7 +91,7 @@ body {
   color: var(--ink);
   background-color: var(--ivory);
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: hidden; /* Mencegah geser horizontal tak sengaja di layar HP */
 }
 
 img {
@@ -75,6 +100,7 @@ img {
   display: block;
 }
 
+/* Jarak atas saat melompat ke anchor #id agar tidak tertutup sticky header */
 section[id] {
   scroll-margin-top: 86px;
 }
@@ -97,6 +123,7 @@ a {
   text-decoration: none;
 }
 
+/* Indikator fokus keyboard jelas untuk aksesibilitas */
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
@@ -114,6 +141,7 @@ textarea {
   font: inherit;
 }
 
+/* Skip link tersembunyi kecuali saat diakses memakai tombol Tab */
 .skip-link {
   position: absolute;
   left: -9999px;
@@ -143,7 +171,10 @@ textarea {
   display: none !important;
 }
 
-/* Classic Red-White-Navy Barber Pole Strip */
+/* --------------------------------------------------------------------------
+   3. AKSEN BARBER POLE & NAVIGASI HEADER (STICKY)
+   Tujuan: Memberikan ciri khas pangkas rambut Garut di bagian atas halaman.
+   -------------------------------------------------------------------------- */
 .barber-strip {
   height: 7px;
   width: 100%;
@@ -156,7 +187,6 @@ textarea {
   );
 }
 
-/* Header & Navigation */
 .site-header {
   position: sticky;
   top: 0;
@@ -182,6 +212,7 @@ textarea {
   min-width: 0;
 }
 
+/* Ikon mini tiang barber di samping nama brand */
 .brand-pole {
   width: 14px;
   height: 38px;
@@ -237,6 +268,7 @@ textarea {
   color: var(--crimson);
 }
 
+/* Tombol menu hamburger disembunyikan di desktop, muncul pada media <= 760px */
 .nav-toggle {
   display: none;
   flex-direction: column;
@@ -261,7 +293,10 @@ textarea {
   border-radius: 2px;
 }
 
-/* Buttons */
+/* --------------------------------------------------------------------------
+   4. KOMPONEN TOMBOL (.btn) & BADGE IDENTITAS
+   Tujuan: Ukuran sentuh minimal 40-44px agar nyaman diklik lewat jari di HP.
+   -------------------------------------------------------------------------- */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -357,7 +392,6 @@ textarea {
   background: #e4dccd;
 }
 
-/* Badges */
 .badge-navy,
 .badge-crimson {
   display: inline-block;
@@ -380,7 +414,10 @@ textarea {
   color: var(--crimson);
 }
 
-/* Hero Section */
+/* --------------------------------------------------------------------------
+   5. HERO SECTION & KARTU INFO CEPAT 2 CABANG
+   Tujuan: Menampilkan nilai jual utama (Sejak 2005, 2 Cabang) & akses cepat Maps/WA.
+   -------------------------------------------------------------------------- */
 .hero {
   padding: 3.75rem 0 4.25rem;
   background:
@@ -452,7 +489,7 @@ textarea {
   color: var(--ink-muted);
 }
 
-/* Hero Quick Branch Card */
+/* Kartu Sisi Kanan Hero (Latar Navy Kontras Tinggi) */
 .hero-live-card {
   background: var(--navy);
   color: var(--light-text);
@@ -593,7 +630,10 @@ textarea {
   text-decoration: underline;
 }
 
-/* Sections */
+/* --------------------------------------------------------------------------
+   6. GAYA UMUM SECTION & KEPALA SECTION
+   Tujuan: Ritme visual selang-seling (Ivory -> Navy -> Ivory -> Cream -> Navy).
+   -------------------------------------------------------------------------- */
 .section {
   padding: 4.2rem 0;
 }
@@ -651,7 +691,11 @@ textarea {
   color: var(--light-muted);
 }
 
-/* Connected Business History Timeline */
+/* --------------------------------------------------------------------------
+   7. LINIMASA SEJARAH USAHA (.story-timeline)
+   Tujuan: Menampilkan perjalanan 2005 -> 2022 -> 2024 -> Sekarang dengan garis
+   konektor merah-navy secara horizontal di desktop dan vertikal di layar kecil.
+   -------------------------------------------------------------------------- */
 .story-timeline {
   list-style: none;
   margin: 0 0 1.6rem;
@@ -765,7 +809,10 @@ textarea {
   font-size: 0.94rem;
 }
 
-/* Status Pills */
+/* --------------------------------------------------------------------------
+   8. INDIKATOR STATUS BUKA / TUTUP (.status-pill)
+   Catatan: Dipisah jelas antara latar terang dan latar gelap agar kontras aman.
+   -------------------------------------------------------------------------- */
 .status-pill {
   display: inline-flex;
   align-items: center;
@@ -792,16 +839,11 @@ textarea {
   color: #8f5705;
 }
 
+/* Override khusus status pill di atas kartu berlatar navy gelap */
 .hero-live-card .status-open,
-.branch-card-top .status-open,
-.barber-chip .status-open {
+.branch-card-top .status-open {
   background: rgba(34, 197, 94, 0.2);
   color: #86efac;
-}
-
-.barber-chip .status-open {
-  background: var(--emerald-soft);
-  color: #146c43;
 }
 
 .hero-live-card .status-closed,
@@ -810,7 +852,16 @@ textarea {
   color: #fecaca;
 }
 
-/* Branch Cards */
+/* Status chip kapster di atas latar ivory terang */
+.barber-chip .status-open {
+  background: var(--emerald-soft);
+  color: #146c43;
+}
+
+/* --------------------------------------------------------------------------
+   9. KARTU LOKASI 2 CABANG (.branches-grid)
+   Tujuan: Menampilkan detail alamat, jam buka, formasi kapster, & tombol Maps/WA.
+   -------------------------------------------------------------------------- */
 .branches-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -937,7 +988,10 @@ textarea {
   color: var(--crimson);
 }
 
-/* Pricing Section */
+/* --------------------------------------------------------------------------
+   10. DAFTAR HARGA & FILTER LAYANAN (.pricing-grid)
+   Tujuan: Menampilkan 5 layanan resmi dengan tombol pilih ke Antrean / Home Service.
+   -------------------------------------------------------------------------- */
 .pricing-filters {
   display: flex;
   flex-wrap: wrap;
@@ -1031,11 +1085,18 @@ textarea {
 
 .price-card-bottom {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
   padding-top: 0.9rem;
   border-top: 1px solid var(--border-light);
+}
+
+.price-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
 }
 
 .price-amount {
@@ -1078,7 +1139,10 @@ textarea {
   color: var(--ink-muted);
 }
 
-/* Queue Guide & WhatsApp Section */
+/* --------------------------------------------------------------------------
+   11. PANDUAN ANTREAN FLEKSIBEL & FORMULIR WHATSAPP (.queue-layout)
+   Tujuan: Memberikan panduan jam lengang/sibuk serta form tanya antrean via WA.
+   -------------------------------------------------------------------------- */
 .queue-branch-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -1312,7 +1376,10 @@ textarea {
   margin-bottom: 0.7rem;
 }
 
-/* Forms */
+/* --------------------------------------------------------------------------
+   12. FORMULIR INPUT, VALIDASI ERROR & CATATAN PRIVASI
+   Tujuan: Memberikan input ukuran nyaman (44px) dan penanda error inline merah.
+   -------------------------------------------------------------------------- */
 .booking-form-card h3,
 .hs-form-card h3 {
   font-family: var(--font-display);
@@ -1366,6 +1433,7 @@ textarea {
   resize: vertical;
 }
 
+/* Penanda visual kolom tidak valid (aksesibel dengan pesan teks di bawahnya) */
 .booking-form-card input.is-invalid,
 .booking-form-card select.is-invalid,
 .hs-form-card input.is-invalid,
@@ -1434,7 +1502,10 @@ textarea {
   margin-bottom: 0.5rem;
 }
 
-/* Home Service Section */
+/* --------------------------------------------------------------------------
+   13. SECTION HOME SERVICE (PAGI PERORANGAN & BORONGAN)
+   Tujuan: Memisahkan alur layanan panggilan pagi dan negosiasi rombongan/hotel.
+   -------------------------------------------------------------------------- */
 .home-service-grid {
   display: grid;
   grid-template-columns: 0.92fr 1.08fr;
@@ -1635,7 +1706,10 @@ textarea {
   color: var(--crimson);
 }
 
-/* FAQ Section */
+/* --------------------------------------------------------------------------
+   14. PERTANYAAN UMUM / FAQ ACCORDION (.faq-list)
+   Tujuan: Memberikan jawaban cepat dalam elemen <details> native HTML.
+   -------------------------------------------------------------------------- */
 .faq-list {
   display: grid;
   grid-template-columns: 1fr;
@@ -1691,7 +1765,10 @@ textarea {
   color: var(--ink-muted);
 }
 
-/* Footer */
+/* --------------------------------------------------------------------------
+   15. FOOTER (.site-footer)
+   Tujuan: Informasi ringkas 2 cabang, navigasi cepat, dan hak cipta.
+   -------------------------------------------------------------------------- */
 .site-footer {
   background: var(--navy-deep);
   color: var(--light-text);
@@ -1769,7 +1846,10 @@ textarea {
   text-decoration: underline;
 }
 
-/* Floating WhatsApp Button */
+/* --------------------------------------------------------------------------
+   16. TOMBOL WHATSAPP MENGAMBANG, MODAL KONFIRMASI & TOAST ANIMASI
+   Tujuan: Memberikan akses chat cepat kapan saja serta dialog konfirmasi fokus-terkunci.
+   -------------------------------------------------------------------------- */
 .floating-wa {
   position: fixed;
   right: 1.25rem;
@@ -1794,7 +1874,6 @@ textarea {
   transform: translateY(-2px);
 }
 
-/* Modal */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1894,7 +1973,6 @@ textarea {
   gap: 0.6rem;
 }
 
-/* Toast Notifications */
 .toast-container {
   position: fixed;
   bottom: 5.25rem;
@@ -1925,6 +2003,7 @@ textarea {
   border-left-color: var(--crimson);
 }
 
+/* Animasi kemunculan halus toast dari bawah */
 @keyframes slideIn {
   from {
     opacity: 0;
@@ -1936,25 +2015,28 @@ textarea {
   }
 }
 
-/* Responsive Breakpoints */
+/* --------------------------------------------------------------------------
+   17. ATURAN RESPONSIF (TABLET, HP STANDAR, HP KECIL, MOTION & PRINT)
+   Tujuan: Menjaga tata letak rapi tanpa teks terpotong di berbagai ukuran layar.
+   -------------------------------------------------------------------------- */
+
+/* Tablet Landscape (<= 1024px): Timeline menjadi grid 2 kolom */
 @media (max-width: 1024px) {
   .story-timeline {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .story-timeline::before {
+  .story-timeline::before,
+  .timeline-marker {
     display: none;
   }
 
   .timeline-item {
     padding-top: 0;
   }
-
-  .timeline-marker {
-    display: none;
-  }
 }
 
+/* Tablet Portrait (<= 980px): Kolom utama menjadi 1 kolom vertikal */
 @media (max-width: 980px) {
   .hero-grid,
   .branches-grid,
@@ -1970,6 +2052,7 @@ textarea {
   }
 }
 
+/* Layar HP / Mobile (<= 760px): Menu menjadi dropdown & timeline vertikal bergaris */
 @media (max-width: 760px) {
   .nav-toggle {
     display: flex;
@@ -2004,7 +2087,7 @@ textarea {
     width: 100%;
   }
 
-  /* Vertical connected timeline on mobile */
+  /* Timeline terhubung garis vertikal di sisi kiri */
   .story-timeline {
     grid-template-columns: 1fr;
     padding: 0 0 0 1.6rem;
@@ -2040,6 +2123,7 @@ textarea {
   }
 }
 
+/* Layar HP Kecil (<= 480px): Tombol & baris ringkasan menjadi lebar penuh */
 @media (max-width: 480px) {
   .section {
     padding: 3.1rem 0;
@@ -2065,7 +2149,8 @@ textarea {
   .hero-actions .btn,
   .branch-card-actions .btn,
   .guide-actions .btn,
-  .hs-direct-buttons .btn {
+  .hs-direct-buttons .btn,
+  .price-card-actions .btn {
     width: 100%;
   }
 
@@ -2090,6 +2175,7 @@ textarea {
   }
 }
 
+/* Menghormati pengaturan pengguna yang menonaktifkan animasi di OS */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -2103,6 +2189,7 @@ textarea {
   }
 }
 
+/* Aturan cetak (Print): Hanya mencetak isi kartu ringkasan modal */
 @media print {
   .floating-wa,
   .toast-container {
