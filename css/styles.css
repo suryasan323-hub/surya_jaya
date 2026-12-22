@@ -268,6 +268,11 @@ textarea {
   color: var(--crimson);
 }
 
+.nav-link-active {
+  color: var(--crimson);
+  font-weight: 800;
+}
+
 /* Tombol menu hamburger disembunyikan di desktop, muncul pada media <= 760px */
 .nav-toggle {
   display: none;
@@ -461,6 +466,42 @@ textarea {
   color: var(--ink-muted);
   max-width: 56ch;
   margin-bottom: 1.7rem;
+}
+
+/* Hero ringkas untuk halaman terpisah seperti home-service.html */
+.page-hero {
+  padding: 3.1rem 0 2.6rem;
+  background:
+    radial-gradient(circle at 10% 20%, rgba(184, 37, 43, 0.08), transparent 42%),
+    var(--ivory);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.page-hero h1 {
+  font-size: clamp(1.9rem, 3.6vw, 2.75rem);
+  font-weight: 800;
+  color: var(--navy);
+  margin-bottom: 0.75rem;
+}
+
+.page-hero h1 em {
+  color: var(--crimson);
+  font-style: italic;
+}
+
+.page-hero .hero-lead {
+  margin-bottom: 0;
+  max-width: 64ch;
+}
+
+.inline-text-link {
+  color: var(--crimson);
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.inline-text-link:hover {
+  color: var(--navy);
 }
 
 .hero-actions {
@@ -1210,6 +1251,13 @@ textarea {
   color: var(--navy);
 }
 
+/* Tombol CTA jelas di bawah Daftar Harga menuju form konfirmasi antrean (#antrean) */
+.pricing-next-cta {
+  margin-top: 1.6rem;
+  display: flex;
+  justify-content: center;
+}
+
 .pricing-callout-grid {
   margin-top: 1.25rem;
   display: grid;
@@ -1913,6 +1961,22 @@ textarea {
   font-size: 0.9rem;
   color: var(--light-muted);
   max-width: 44ch;
+}
+
+.footer-contact {
+  font-size: 0.88rem;
+  color: var(--light-muted);
+  margin: 0.5rem 0 0;
+}
+
+.footer-contact a {
+  color: #ffd37d;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.footer-contact a:hover {
+  color: var(--white);
 }
 
 .site-footer h3 {

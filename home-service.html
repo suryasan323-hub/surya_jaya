@@ -1,0 +1,406 @@
+<!-- ==========================================================================
+     FILE: home-service.html
+     FUNGSI UTAMA:
+     Halaman terpisah khusus layanan panggilan Home Service Pangkas Rambut
+     Surya Jaya agar tarif panggilan tidak bercampur dengan daftar harga di tempat.
+
+     FITUR DI DALAM FILE INI:
+     1. Meta Tag SEO, Open Graph + og:image, & Schema.org JSON-LD (termasuk email resmi).
+     2. Navigasi bersama ke halaman utama (index.html) dengan menu aktif Home Service.
+     3. Aturan Home Service Pagi Perorangan (07:00–11:00 WIB, mulai Rp35.000 + ongkos jarak).
+     4. Aturan & Formulir Home Service Borongan / Grup / Hotel / Acara (fleksibel).
+     5. Riwayat ringkasan aman privasi (tanpa alamat/no HP) di perangkat pengguna.
+     6. Hotline WhatsApp terpusat & disclaimer prioritas walk-in di modal konfirmasi.
+     ========================================================================== -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Meta SEO Halaman Home Service -->
+  <title>Home Service — Pangkas Rambut Surya Jaya Asgar</title>
+  <meta name="description" content="Layanan panggilan Home Service Pangkas Rambut Surya Jaya: Perorangan khusus pagi hari (07:00–11:00 WIB, mulai Rp35.000 + ongkos jarak) serta Borongan untuk hotel, acara, dan keluarga besar." />
+  <meta name="robots" content="index, follow" />
+  <meta name="theme-color" content="#142544" />
+
+  <link rel="canonical" href="https://domainanda.com/home-service.html" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+
+  <!-- Open Graph Metadata -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="id_ID" />
+  <meta property="og:site_name" content="Pangkas Rambut Surya Jaya" />
+  <meta property="og:title" content="Home Service — Pangkas Rambut Surya Jaya Asgar" />
+  <meta property="og:description" content="Cukur panggilan pagi perorangan (mulai Rp35.000 + ongkos jarak) dan layanan borongan hotel/acara." />
+  <meta property="og:url" content="https://domainanda.com/home-service.html" />
+  <meta property="og:image" content="https://domainanda.com/og-image.png" />
+
+  <!-- Google Fonts & Stylesheet Bersama -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+
+  <!-- Schema.org JSON-LD Layanan Home Service -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "serviceType": "Home Service Pangkas Rambut",
+    "provider": {
+      "@type": "HairSalon",
+      "name": "Pangkas Rambut Surya Jaya",
+      "telephone": "+6285717270276",
+      "email": "pangkassuryajaya@gmail.com",
+      "url": "https://domainanda.com/"
+    },
+    "areaServed": "Indonesia",
+    "description": "Home Service Perorangan khusus pagi hari (07:00-11:00 WIB) mulai Rp35.000 + ongkos jarak, dan Home Service Borongan untuk grup, hotel, atau acara."
+  }
+  </script>
+</head>
+<body>
+  <a href="#mainContent" class="skip-link">Lewati ke konten utama</a>
+
+  <!-- Aksen Garis Tiang Barber Klasik (Merah - Putih - Navy) -->
+  <div class="barber-strip" aria-hidden="true"></div>
+
+  <!-- Header & Navigasi Utama -->
+  <header class="site-header" id="top">
+    <div class="container nav-container">
+      <a href="index.html" class="brand" aria-label="Kembali ke beranda Pangkas Rambut Surya Jaya">
+        <span class="brand-pole" aria-hidden="true"></span>
+        <span class="brand-text">
+          <span class="brand-name">Pangkas Rambut Surya Jaya</span>
+          <span class="brand-sub">Asgar (Asli Garut) &bull; Sejak 2005</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" id="mainNav" aria-label="Navigasi Utama">
+        <a href="index.html#tentang" class="nav-link">Kisah Kami</a>
+        <a href="index.html#cabang" class="nav-link">2 Cabang</a>
+        <a href="index.html#harga" class="nav-link">Daftar Harga</a>
+        <a href="home-service.html" class="nav-link nav-link-active" aria-current="page">Home Service</a>
+        <a href="index.html#faq" class="nav-link">FAQ</a>
+        <a href="index.html#harga" class="btn btn-crimson btn-sm nav-cta">Cek Antrean</a>
+      </nav>
+
+      <button class="nav-toggle" id="navToggle" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mainNav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="mainContent">
+    <!-- Hero Ringkas Khusus Halaman Home Service -->
+    <section class="page-hero">
+      <div class="container">
+        <p class="hero-kicker">Layanan Terpisah &bull; Panggilan ke Lokasi</p>
+        <h1>Home Service Surya Jaya: <em>Pagi Hari &amp; Borongan.</em></h1>
+        <p class="hero-lead">
+          Halaman ini khusus untuk layanan cukur panggilan agar tidak tercampur dengan tarif cukur di tempat. Untuk potongan reguler di Cabang 1 atau Cabang 2, silakan kembali ke <a href="index.html#harga" class="inline-text-link">Daftar Harga Resmi</a>.
+        </p>
+      </div>
+    </section>
+
+    <!-- SECTION UTAMA: Aturan & Formulir Home Service (Perorangan Pagi & Borongan) -->
+    <section class="section section-navy" id="home-service">
+      <div class="container">
+        <div class="home-service-grid">
+          <!-- Kolom Kiri: Aturan Layanan, Hotline Resmi, & Riwayat Aman di Perangkat -->
+          <div class="hs-info-col">
+            <div class="hs-feature-cards">
+              <div class="hs-feature">
+                <div class="hs-icon" aria-hidden="true">01</div>
+                <div>
+                  <h3>Perorangan: Khusus Pagi Hari (07:00 – 11:00 WIB)</h3>
+                  <p>Dilayani pagi hari sebelum jam ramai toko. Tarif potong rambut <strong>mulai Rp35.000</strong> ditambah <strong>ongkos jarak</strong> yang disepakati bersama lewat WhatsApp.</p>
+                </div>
+              </div>
+              <div class="hs-feature">
+                <div class="hs-icon" aria-hidden="true">02</div>
+                <div>
+                  <h3>Borongan / Grup: Hotel, Acara &amp; Keluarga Besar</h3>
+                  <p>Untuk banyak orang, tamu hotel, atau acara khusus. <strong>Waktu fleksibel</strong> dan <strong>harga borongan</strong> didiskusikan langsung melalui WhatsApp.</p>
+                </div>
+              </div>
+              <div class="hs-feature">
+                <div class="hs-icon" aria-hidden="true">03</div>
+                <div>
+                  <h3>Peralatan Lengkap &amp; Bersih</h3>
+                  <p>Kapster datang membawa alat cukur lengkap, kain penutup bersih, dan perlengkapan finishing rapi di rumah atau lokasi Anda.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Kartu Hotline Langsung Telepon / WhatsApp -->
+            <div class="hs-direct-card">
+              <div>
+                <span class="eyebrow eyebrow-light">Hotline Resmi Surya Jaya</span>
+                <h3>Hubungi WhatsApp / Telepon</h3>
+                <p>Jalur utama untuk konfirmasi jadwal: <strong class="font-mono">0857-1727-0276</strong></p>
+              </div>
+              <div class="hs-direct-buttons">
+                <a href="tel:+6285717270276" class="btn btn-outline-light btn-sm">Telepon: 0857-1727-0276</a>
+                <a href="https://wa.me/6285717270276" data-wa-type="hs-general" target="_blank" rel="noopener noreferrer" class="btn btn-crimson btn-sm">Chat WhatsApp</a>
+              </div>
+            </div>
+
+            <!-- Disclaimer Respon Kapster & Prioritas Walk-In -->
+            <div class="kapster-disclaimer" id="hsWalkinDisclaimer" role="note">
+              <strong>Catatan Respon &amp; Prioritas:</strong> Kapster merangkap langsung di kursi cukur (bukan admin khusus). Jika balasan WhatsApp tertunda, berarti kapster sedang fokus mencukur. Prioritas utama diberikan kepada pelanggan walk-in yang sudah hadir di lokasi.
+            </div>
+
+            <!-- Riwayat Ringkasan Aman Privasi (Tanpa Alamat & No HP) -->
+            <div class="hs-history-card">
+              <div class="hs-history-head">
+                <div>
+                  <h3>Catatan Terakhir di Perangkat Ini</h3>
+                  <span class="hs-history-sub" id="hsCountBadge">0 catatan</span>
+                </div>
+                <button type="button" class="btn btn-outline-light btn-xs hidden" id="btnClearHsHistory">Hapus Riwayat</button>
+              </div>
+              <div class="hs-history-list" id="hsHistoryList">
+                <p class="empty-muted">Belum ada permintaan Home Service yang dibuat dari perangkat ini.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kolom Kanan: Tab Formulir Ganda -->
+          <div class="hs-form-card">
+            <div class="hs-mode-tabs" role="tablist" aria-label="Pilih jenis Home Service">
+              <button type="button" class="hs-mode-btn active" data-hs-mode="morning" role="tab" aria-selected="true">
+                Perorangan (Khusus Pagi)
+              </button>
+              <button type="button" class="hs-mode-btn" data-hs-mode="borongan" role="tab" aria-selected="false">
+                Borongan / Grup / Acara
+              </button>
+            </div>
+
+            <!-- Mode A: Home Service Perorangan Pagi -->
+            <form id="homeServiceMorningForm" class="hs-mode-panel" novalidate>
+              <span class="badge-crimson">Home Service Pagi</span>
+              <h3>Pesan Home Service Perorangan (Pagi)</h3>
+              <p class="form-subtitle">Khusus jam pagi <strong>07:00 – 11:00 WIB</strong>. Tarif mulai <strong>Rp35.000 + ongkos jarak</strong> sesuai kesepakatan di WhatsApp.</p>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="hsMorningName">Nama Pemesan</label>
+                  <input type="text" id="hsMorningName" placeholder="Nama lengkap Anda" autocomplete="name" required maxlength="50" />
+                  <span class="field-error" id="err-hsMorningName" role="alert"></span>
+                </div>
+                <div class="form-group">
+                  <label for="hsMorningPhone">No. WhatsApp</label>
+                  <input type="tel" id="hsMorningPhone" placeholder="0857xxxxxxxx" autocomplete="tel" inputmode="tel" required maxlength="20" />
+                  <span class="field-error" id="err-hsMorningPhone" role="alert"></span>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="hsMorningDate">Tanggal Kunjungan</label>
+                  <input type="date" id="hsMorningDate" required />
+                  <span class="field-error" id="err-hsMorningDate" role="alert"></span>
+                </div>
+                <div class="form-group">
+                  <label for="hsMorningTime">Jam Pagi Pilihan</label>
+                  <select id="hsMorningTime" required>
+                    <option value="07:00">07:00 WIB (Pagi)</option>
+                    <option value="08:00">08:00 WIB (Pagi)</option>
+                    <option value="09:00">09:00 WIB (Pagi)</option>
+                    <option value="10:00">10:00 WIB (Pagi)</option>
+                    <option value="11:00">11:00 WIB (Pagi Maksimal)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="hsMorningBranch">Cabang Terdekat</label>
+                  <select id="hsMorningBranch" required></select>
+                </div>
+                <div class="form-group">
+                  <label for="hsMorningDistance">Perkiraan Jarak (Info Ongkos)</label>
+                  <input type="text" id="hsMorningDistance" placeholder="Contoh: ±3 km / dekat patokan" maxlength="60" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="hsMorningServiceNote">Kebutuhan Layanan / Catatan (Opsional)</label>
+                <input type="text" id="hsMorningServiceNote" placeholder="Contoh: Potong Rambut Dewasa, rapi samping" maxlength="100" />
+              </div>
+
+              <div class="form-group">
+                <label for="hsMorningAddress">Alamat Lengkap &amp; Patokan</label>
+                <textarea id="hsMorningAddress" rows="3" placeholder="Tuliskan jalan, nomor rumah, RT/RW, atau patokan lokasi..." required maxlength="250"></textarea>
+                <span class="field-error" id="err-hsMorningAddress" role="alert"></span>
+              </div>
+
+              <div class="hs-cost-breakdown">
+                <div class="cost-row">
+                  <span>Tarif Dasar Cukur Pagi</span>
+                  <span class="font-mono">Mulai Rp35.000</span>
+                </div>
+                <div class="cost-row">
+                  <span>Ongkos Jarak / Transportasi</span>
+                  <span class="font-mono">Disepakati via WhatsApp</span>
+                </div>
+                <div class="cost-row cost-total">
+                  <span>Jam Layanan Perorangan</span>
+                  <strong class="font-mono">Pagi (07:00–11:00 WIB)</strong>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-crimson btn-block">
+                Ajukan Home Service Pagi via WhatsApp
+              </button>
+              <p class="privacy-note">Alamat lengkap Anda hanya dimasukkan ke pesan WhatsApp dan tidak disimpan di browser maupun server kami.</p>
+            </form>
+
+            <!-- Mode B: Home Service Borongan / Grup -->
+            <form id="homeServiceBoronganForm" class="hs-mode-panel hidden" novalidate>
+              <span class="badge-navy">Borongan / Grup</span>
+              <h3>Diskusi Home Service Borongan</h3>
+              <p class="form-subtitle">Untuk rombongan keluarga, tamu hotel, atau acara. <strong>Jadwal &amp; harga fleksibel</strong> dibicarakan langsung lewat WhatsApp.</p>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="hsGroupName">Nama Penanggung Jawab / Instansi</label>
+                  <input type="text" id="hsGroupName" placeholder="Contoh: Pak Anton / Hotel Harmoni" autocomplete="name" required maxlength="60" />
+                  <span class="field-error" id="err-hsGroupName" role="alert"></span>
+                </div>
+                <div class="form-group">
+                  <label for="hsGroupPhone">No. WhatsApp</label>
+                  <input type="tel" id="hsGroupPhone" placeholder="0857xxxxxxxx" autocomplete="tel" inputmode="tel" required maxlength="20" />
+                  <span class="field-error" id="err-hsGroupPhone" role="alert"></span>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="hsGroupType">Jenis Kebutuhan</label>
+                  <select id="hsGroupType" required>
+                    <option value="Keluarga Besar / Rumah">Keluarga Besar / Rumah</option>
+                    <option value="Tamu Hotel / Penginapan">Tamu Hotel / Penginapan</option>
+                    <option value="Acara / Event / Komunitas">Acara / Event / Komunitas</option>
+                    <option value="Lainnya (Rombongan)">Lainnya (Rombongan)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="hsGroupPeople">Perkiraan Jumlah Orang</label>
+                  <input type="number" id="hsGroupPeople" min="2" max="100" value="5" required />
+                  <span class="field-error" id="err-hsGroupPeople" role="alert"></span>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="hsGroupDate">Rencana Tanggal</label>
+                  <input type="date" id="hsGroupDate" required />
+                  <span class="field-error" id="err-hsGroupDate" role="alert"></span>
+                </div>
+                <div class="form-group">
+                  <label for="hsGroupTime">Perkiraan Waktu (Fleksibel)</label>
+                  <input type="text" id="hsGroupTime" placeholder="Contoh: Siang 13:00 / Sore / Fleksibel" required maxlength="50" />
+                  <span class="field-error" id="err-hsGroupTime" role="alert"></span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="hsGroupAddress">Alamat Lokasi &amp; Catatan Tambahan</label>
+                <textarea id="hsGroupAddress" rows="3" placeholder="Alamat hotel/acara/rumah serta catatan layanan yang dibutuhkan..." required maxlength="250"></textarea>
+                <span class="field-error" id="err-hsGroupAddress" role="alert"></span>
+              </div>
+
+              <div class="hs-cost-breakdown">
+                <div class="cost-row">
+                  <span>Jadwal Kunjungan</span>
+                  <span class="font-mono">Fleksibel (Sesuai Kesepakatan)</span>
+                </div>
+                <div class="cost-row cost-total">
+                  <span>Sistem Tarif Borongan</span>
+                  <strong class="font-mono">Negosiasi via WhatsApp</strong>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-navy btn-block">
+                Diskusikan Paket Borongan via WhatsApp
+              </button>
+              <p class="privacy-note">Alamat lokasi Anda hanya dimasukkan ke pesan WhatsApp dan tidak disimpan di browser maupun server kami.</p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER BERSAMA -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <div class="brand footer-brand">
+          <span class="brand-pole" aria-hidden="true"></span>
+          <span class="brand-text">
+            <span class="brand-name">Pangkas Rambut Surya Jaya</span>
+            <span class="brand-sub">Asgar (Asli Garut) &bull; Sejak 2005</span>
+          </span>
+        </div>
+        <p class="footer-desc">Halaman resmi layanan Home Service Pangkas Rambut Surya Jaya. Konfirmasi jadwal utama tetap melalui WhatsApp.</p>
+        <p class="footer-contact">
+          Email Resmi: <a href="mailto:pangkassuryajaya@gmail.com" id="footerEmailLink">pangkassuryajaya@gmail.com</a>
+        </p>
+      </div>
+      <div>
+        <h3>2 Lokasi Cabang</h3>
+        <ul class="footer-list" id="footerBranches"></ul>
+      </div>
+      <div>
+        <h3>Menu Cepat</h3>
+        <ul class="footer-list">
+          <li><a href="index.html">Halaman Utama</a></li>
+          <li><a href="index.html#harga">Daftar Harga di Tempat</a></li>
+          <li><a href="index.html#antrean">Konfirmasi Antrean (WA)</a></li>
+          <li><a href="home-service.html">Home Service</a></li>
+          <li><a href="index.html#faq">Pertanyaan Umum (FAQ)</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>&copy; <span id="footerYear">2026</span> Pangkas Rambut Surya Jaya &bull; Asgar (Asli Garut) &bull; WA Utama: <a href="https://wa.me/6285717270276" data-wa-type="hs-general" target="_blank" rel="noopener noreferrer">0857-1727-0276</a></p>
+    </div>
+  </footer>
+
+  <!-- Tombol WhatsApp Mengambang -->
+  <a
+    href="https://wa.me/6285717270276"
+    data-wa-type="hs-general"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="floating-wa"
+    id="floatingWaBtn"
+    aria-label="Chat WhatsApp Home Service Pangkas Rambut Surya Jaya"
+  >
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor">
+      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.79 14.01c-.24.68-1.42 1.31-1.97 1.39-.51.08-1.15.11-1.85-.12-.42-.14-.97-.32-1.67-.62-2.94-1.27-4.86-4.24-5.01-4.43-.14-.2-1.2-1.6-1.2-3.05s.76-2.16 1.03-2.46c.27-.3.59-.37.79-.37.2 0 .39 0 .57.01.18.01.43-.07.67.51.24.59.84 2.04.91 2.19.07.15.12.32.02.52-.1.2-.15.32-.3.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.3.76 1.25 1.63 2.03 1.12 1 2.06 1.31 2.36 1.46.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.39-.25.67-.15.27.1 1.72.81 2.02.96.3.15.49.22.57.34.07.12.07.71-.17 1.39z"/>
+    </svg>
+    <span>Chat WA</span>
+  </a>
+
+  <!-- Modal Konfirmasi & Ringkasan Pesan WhatsApp -->
+  <div class="modal-backdrop hidden" id="ticketModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Tutup jendela">&times;</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Wadah Notifikasi Toast -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
