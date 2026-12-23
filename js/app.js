@@ -26,9 +26,7 @@
     MASSAGE_BONUS_NOTE,
     WALKIN_DISCLAIMER,
     HOME_SERVICE_MORNING_RULES,
-    FAQS,
-    buildWaPayload,
-    WA_TEMPLATES
+    FAQS
   } = window.SURYA_JAYA_DATA;
 
   const JAKARTA_TZ = "Asia/Jakarta";
@@ -255,8 +253,55 @@
   }
 
   /* --------------------------------------------------------------------------
-     BAGIAN 4: PENYUSUN PESAN WHATSAPP DINAMIS (MEMAKAI buildWaPayload TERPUSAT)
+     BAGIAN 4: GENERATOR URL & TEMPLATE PESAN WHATSAPP TERPUSAT
      -------------------------------------------------------------------------- */
+
+  function buildWaPayload(phoneNumber, lines) {
+    const digits = sanitizePhoneDigits(phoneNumber) || sanitizePhoneDigits(WHATSAPP_NUMBER);
+    const text = lines.join("\n");
+    return {
+      url: `https://wa.me/${digits}?text=${encodeURIComponent(text)}`,
+      text
+    };
+  }
+
+  const WA_TEMPLATES = {
+    generalQueue() {
+      return buildWaPayload(WHATSAPP_NUMBER, [
+        "[CEK ANTREAN]",
+        "Halo Pangkas Rambut Surya Jaya,",
+        "Saya mau tanya kondisi antrean saat ini."
+      ]);
+    },
+    homeServiceGeneral() {
+      return buildWaPayload(WHATSAPP_NUMBER, [
+        "[HOME SERVICE]",
+        "Halo Pangkas Rambut Surya Jaya,",
+        "Saya ingin bertanya tentang layanan panggilan ke lokasi."
+      ]);
+    },
+    scheduleVerify(branch) {
+      return buildWaPayload(branch.waNumber || WHATSAPP_NUMBER, [
+        "[VERIFIKASI JADWAL]",
+        `Halo ${branch.name},`,
+        "Saya ingin menanyakan jadwal spesifik / jam pagi.",
+        `• Cabang Tujuan: ${branch.name}`,
+        `• Kode Sumber: ${branch.scheduleSourceCode || "WEB-SJ"}`,
+        "Apakah kapster tersedia di jam yang saya tuju? Terima kasih."
+      ]);
+    },
+    privateFeedback(branch, stars) {
+      return buildWaPayload(branch.waNumber || WHATSAPP_NUMBER, [
+        "[MASUKAN PRIVAT]",
+        `Halo ${branch.name},`,
+        `Saya memberikan penilaian ${stars}/5 bintang dan ingin menyampaikan masukan/keluhan secara privat.`,
+        `• Cabang Tujuan: ${branch.name}`,
+        `• Kode Sumber: ${branch.scheduleSourceCode || "WEB-SJ"}`,
+        "• Status: Menunggu konfirmasi kapster / pemilik.",
+        "Catatan keluhan/saran saya:"
+      ]);
+    }
+  };
 
   function buildQueueInquiryWaPayload({
     branchId,
@@ -415,12 +460,9 @@
     if (grid) {
       grid.innerHTML = BRANCHES.map((branch) => {
         const open = isBranchOpen(branch);
-        const waCheckPayload = buildQueueInquiryWaPayload({ branchId: branch.id });
         const scheduleVerifyPayload = WA_TEMPLATES.scheduleVerify(branch);
-        const sharelocPayload = WA_TEMPLATES.shareloc(branch);
         const mapsHref = safeHref(branch.mapsUrl);
         const reviewHref = safeHref(branch.reviewUrl || branch.mapsUrl);
-        const waDigits = sanitizePhoneDigits(branch.waNumber || WHATSAPP_NUMBER);
         const selectedStars = Number(state.branchRatings[branch.id] || 0);
 
         const starsHtml = [1, 2, 3, 4, 5].map((starVal) => `
@@ -465,17 +507,8 @@
             <div class="branch-card-body">
               <ul class="branch-info-list">
                 <li><strong>Lokasi:</strong> ${escapeHtml(branch.address)}</li>
-                <li>
-                  <strong>Jam Operasional Standar:</strong> ${escapeHtml(branch.standardHoursLabel || branch.hoursLabel)}
-                  <span class="branch-schedule-verify">
-                    <a href="${escapeHtml(safeHref(scheduleVerifyPayload.url))}" target="_blank" rel="noopener noreferrer">Jadwal Spesifik / Pagi?</a>
-                  </span>
-                </li>
+                <li><strong>Jam Operasional Standar:</strong> ${escapeHtml(branch.standardHoursLabel || branch.hoursLabel)}</li>
                 <li><strong>Formasi Kapster:</strong> ${escapeHtml(branch.capsterSetup)}</li>
-                <li>
-                  <strong>WhatsApp / Telp:</strong>
-                  <a href="https://wa.me/${escapeHtml(waDigits)}" target="_blank" rel="noopener noreferrer">${escapeHtml(branch.phone)}</a>
-                </li>
               </ul>
 
               <div class="branch-facilities">
@@ -490,16 +523,13 @@
                 <a href="${escapeHtml(mapsHref)}" target="_blank" rel="noopener noreferrer" class="btn btn-crimson btn-sm">
                   Buka di Google Maps
                 </a>
-                <a href="${escapeHtml(safeHref(waCheckPayload.url))}" target="_blank" rel="noopener noreferrer" class="btn btn-navy btn-sm">
-                  Tanya Antrean via WA
+                <a href="${escapeHtml(safeHref(scheduleVerifyPayload.url))}" target="_blank" rel="noopener noreferrer" class="btn btn-navy btn-sm">
+                  Jadwal Spesifik / Pagi?
                 </a>
                 <button type="button" class="btn btn-outline-dark btn-sm" data-select-branch="${escapeHtml(branch.id)}">
                   Panduan Kunjungan
                 </button>
               </div>
-              <p class="branch-shareloc-link">
-                Butuh panduan tambahan? <a href="${escapeHtml(safeHref(sharelocPayload.url))}" target="_blank" rel="noopener noreferrer">Minta shareloc via WA</a>
-              </p>
 
               <div class="branch-rating-box" aria-label="Beri penilaian ${escapeHtml(branch.name)}">
                 <span class="rating-label">Sudah pernah cukur di sini? Beri rating:</span>
@@ -592,11 +622,6 @@
     const hoursEl = document.getElementById("guideHoursLabel");
     if (hoursEl) hoursEl.textContent = "Jam Operasional Standar: " + (branch.standardHoursLabel || branch.hoursLabel);
 
-    const scheduleVerifyBtn = document.getElementById("guideScheduleVerifyBtn");
-    if (scheduleVerifyBtn) {
-      scheduleVerifyBtn.href = safeHref(WA_TEMPLATES.scheduleVerify(branch).url);
-    }
-
     const capsterEl = document.getElementById("guideCapsterSetup");
     if (capsterEl) capsterEl.textContent = branch.capsterSetup;
 
@@ -623,9 +648,6 @@
 
     const mapsBtn = document.getElementById("guideMapsBtn");
     if (mapsBtn) mapsBtn.href = safeHref(branch.mapsUrl);
-
-    const sharelocLink = document.getElementById("guideSharelocLink");
-    if (sharelocLink) sharelocLink.href = safeHref(WA_TEMPLATES.shareloc(branch).url);
   }
 
   function renderFaqs() {
@@ -915,14 +937,14 @@
       });
     }
 
-    // 2. Filter kategori layanan (index.html)
+    // 2. Filter kategori layanan (index.html) menggunakan aria-pressed
     document.querySelectorAll(".filter-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.activeCategory = btn.dataset.category;
         document.querySelectorAll(".filter-btn").forEach((b) => {
           const active = b === btn;
           b.classList.toggle("active", active);
-          b.setAttribute("aria-selected", String(active));
+          b.setAttribute("aria-pressed", String(active));
         });
         renderPricing();
       });
@@ -1023,7 +1045,6 @@
     }
 
     document.getElementById("btnQuickQueueWa")?.addEventListener("click", openQuickQueueWa);
-    document.getElementById("guideQuickWaBtn")?.addEventListener("click", openQuickQueueWa);
 
     // 7. Submit Formulir Konfirmasi Antrean (index.html)
     document.getElementById("queueInquiryForm")?.addEventListener("submit", (e) => {

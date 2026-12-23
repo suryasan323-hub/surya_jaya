@@ -1,41 +1,18 @@
 /* ============================================================================
    FILE: js/data.js
    FUNGSI UTAMA:
-   Menyimpan seluruh data statis, kontak resmi, dan pembuat URL WhatsApp terpusat
-   untuk website Pangkas Rambut Surya Jaya (index.html & home-service.html).
-
-   FITUR DI DALAM FILE INI:
-   1. Nomor WhatsApp resmi (WHATSAPP_NUMBER, DISPLAY_PHONE) & email resmi (OFFICIAL_EMAIL).
-   2. Helper buildWaUrl() sebagai satu-satunya pusat pembuatan template URL wa.me.
-   3. Data profil & linimasa sejarah bisnis dari 2005 sampai sekarang (BRAND_STORY).
-   4. Data 2 cabang resmi termasuk link Google Maps & kode sumber jadwal (BRANCHES).
-   5. Kategori dan daftar harga 5 layanan cukur di tempat (CATEGORY_LABELS, SERVICES).
-   6. Catatan bonus pijat kondisional & disclaimer prioritas walk-in.
-   7. Aturan tarif & jam layanan Home Service Pagi (HOME_SERVICE_MORNING_RULES).
-   8. Daftar 5 pertanyaan umum pelanggan (FAQS).
+   Satu-satunya sumber data statis & kontak resmi Pangkas Rambut Surya Jaya
+   (index.html & home-service.html). Generator URL/template WhatsApp dipusatkan
+   di js/app.js.
    ============================================================================ */
 
 window.SURYA_JAYA_DATA = (() => {
-  // Nomor WhatsApp internasional (format wajib untuk tautan https://wa.me/...)
+  // Satu-satunya sumber nomor WhatsApp resmi (internasional & format baca)
   const WHATSAPP_NUMBER = "6285717270276";
-
-  // Nomor telepon/WhatsApp format baca untuk ditampilkan di antarmuka pengguna
   const DISPLAY_PHONE = "0857-1727-0276";
 
-  // Email resmi bisnis sebagai satu sumber data (dipakai di footer & Schema.org)
+  // Email resmi bisnis sebagai satu sumber data (footer & Schema.org)
   const OFFICIAL_EMAIL = "pangkassuryajaya@gmail.com";
-
-  // Helper terpusat untuk merakit URL wa.me dan teks pesan mentahnya
-  // Input : phoneNumber (string), lines (Array<string>)
-  // Output: objek { url: string, text: string }
-  function buildWaPayload(phoneNumber, lines) {
-    const digits = String(phoneNumber || WHATSAPP_NUMBER).replace(/[^0-9]/g, "") || WHATSAPP_NUMBER;
-    const text = lines.join("\n");
-    return {
-      url: `https://wa.me/${digits}?text=${encodeURIComponent(text)}`,
-      text
-    };
-  }
 
   // Profil sejarah perjalanan usaha (2005 -> 2022 -> 2024 -> Sekarang)
   const BRAND_STORY = {
@@ -233,51 +210,6 @@ window.SURYA_JAYA_DATA = (() => {
     }
   ];
 
-  // Kumpulan pembuat template tautan WhatsApp terpusat (menghindari duplikasi di HTML)
-  const WA_TEMPLATES = {
-    generalQueue() {
-      return buildWaPayload(WHATSAPP_NUMBER, [
-        "[CEK ANTREAN]",
-        "Halo Pangkas Rambut Surya Jaya,",
-        "Saya mau tanya kondisi antrean saat ini."
-      ]);
-    },
-    homeServiceGeneral() {
-      return buildWaPayload(WHATSAPP_NUMBER, [
-        "[HOME SERVICE]",
-        "Halo Pangkas Rambut Surya Jaya,",
-        "Saya ingin bertanya tentang layanan panggilan ke lokasi."
-      ]);
-    },
-    shareloc(branch) {
-      return buildWaPayload(branch.waNumber, [
-        "[INFO LOKASI]",
-        `Halo ${branch.name}, boleh share titik lokasi (shareloc) ${branch.shortLabel}?`
-      ]);
-    },
-    scheduleVerify(branch) {
-      return buildWaPayload(branch.waNumber, [
-        "[VERIFIKASI JADWAL]",
-        `Halo ${branch.name},`,
-        "Saya ingin menanyakan jadwal spesifik / jam pagi.",
-        `• Cabang Tujuan: ${branch.name}`,
-        `• Kode Sumber: ${branch.scheduleSourceCode || "WEB-SJ"}`,
-        "Apakah kapster tersedia di jam yang saya tuju? Terima kasih."
-      ]);
-    },
-    privateFeedback(branch, stars) {
-      return buildWaPayload(branch.waNumber, [
-        "[MASUKAN PRIVAT]",
-        `Halo ${branch.name},`,
-        `Saya memberikan penilaian ${stars}/5 bintang dan ingin menyampaikan masukan/keluhan secara privat.`,
-        `• Cabang Tujuan: ${branch.name}`,
-        `• Kode Sumber: ${branch.scheduleSourceCode || "WEB-SJ"}`,
-        "• Status: Menunggu konfirmasi kapster / pemilik.",
-        "Catatan keluhan/saran saya:"
-      ]);
-    }
-  };
-
   return {
     WHATSAPP_NUMBER,
     DISPLAY_PHONE,
@@ -289,8 +221,6 @@ window.SURYA_JAYA_DATA = (() => {
     MASSAGE_BONUS_NOTE,
     WALKIN_DISCLAIMER,
     HOME_SERVICE_MORNING_RULES,
-    FAQS,
-    buildWaPayload,
-    WA_TEMPLATES
+    FAQS
   };
 })();
