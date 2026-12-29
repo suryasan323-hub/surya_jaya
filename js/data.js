@@ -7,9 +7,17 @@
    ============================================================================ */
 
 window.SURYA_JAYA_DATA = (() => {
-  // Satu-satunya sumber nomor WhatsApp resmi (internasional & format baca)
+  // Satu-satunya sumber nomor WhatsApp resmi per cabang
+  // Admin 1 (Cabang 1 - Pangkas Rambut Surya Jaya)
   const WHATSAPP_NUMBER = "6285717270276";
   const DISPLAY_PHONE = "0857-1727-0276";
+
+  // Admin 2 (Cabang 2 - Pangkas Rambut Surya Jaya Dua)
+  const BRANCH_2_WHATSAPP_NUMBER = "6288224799153";
+  const BRANCH_2_DISPLAY_PHONE = "0882-2479-9153";
+
+  // Layanan panggilan ke rumah (Home Service) & borongan khusus dilayani Cabang 2
+  const HOME_SERVICE_BRANCH_ID = "cabang-2";
 
   // Email resmi bisnis sebagai satu sumber data (footer & Schema.org)
   const OFFICIAL_EMAIL = "pangkassuryajaya@gmail.com";
@@ -62,20 +70,21 @@ window.SURYA_JAYA_DATA = (() => {
       name: "Pangkas Rambut Surya Jaya",
       // Alamat Cabang 1 dipertahankan sesuai data saat ini
       address: "Titik lokasi lengkap tersedia di Google Maps Cabang 1",
-      openHour: 7,
+      openHour: 8,
       closeHour: 22,
       // Jam operasional standar cabang (data statis terpisah dari verifikasi jadwal spesifik)
-      standardHoursLabel: "Setiap Hari • 07:00 – 22:00 WIB",
-      hoursLabel: "Setiap Hari • 07:00 – 22:00 WIB",
+      standardHoursLabel: "Setiap Hari • 08:00 – 22:00 WIB",
+      hoursLabel: "Setiap Hari • 08:00 – 22:00 WIB",
       // Kode sumber web untuk verifikasi jadwal spesifik / pagi via WhatsApp
       scheduleSourceCode: "WEB-SJ-C1",
       capsterSetup: "Sistem shift / bergantian antar kapster (1 kapster aktif per giliran)",
       busyNote:
         "Jam sibuk biasanya sore–malam sepulang kerja. Disarankan cek kondisi antrean via WhatsApp sebelum berangkat.",
-      quietNote: "Waktu paling lengang biasanya pagi hingga siang hari (07:00 – 14:00 WIB).",
+      quietNote: "Waktu paling lengang biasanya pagi hingga siang hari (08:00 – 14:00 WIB).",
+      adminLabel: "Admin 1 (Cabang 1)",
       phone: DISPLAY_PHONE,
       waNumber: WHATSAPP_NUMBER,
-      facilities: ["Cukur Asgar Rapi", "Dewasa & Anak", "Cek Antrean WA", "Buka 07:00–22:00"],
+      facilities: ["Cukur Asgar Rapi", "Dewasa & Anak", "Cek Antrean WA", "Buka 08:00–22:00"],
       mapsUrl: "https://maps.app.goo.gl/ihmycAkdtp5WSxha7?g_st=aw",
       reviewUrl: "https://maps.app.goo.gl/ihmycAkdtp5WSxha7?g_st=aw",
       barbers: [
@@ -97,9 +106,10 @@ window.SURYA_JAYA_DATA = (() => {
       busyNote:
         "Antrean cenderung ramai saat jam pulang kerja & akhir pekan. Tanya posisi antrean via WhatsApp sebelum berangkat.",
       quietNote: "Waktu paling nyaman tanpa menunggu lama biasanya pagi hingga awal sore (07:00 – 14:00 WIB).",
-      phone: DISPLAY_PHONE,
-      waNumber: WHATSAPP_NUMBER,
-      facilities: ["Dikelola Owner & Rekan", "Buka 07:00–22:00", "Cukur Dewasa & Anak", "Rapi & Telaten"],
+      adminLabel: "Admin 2 (Cabang 2)",
+      phone: BRANCH_2_DISPLAY_PHONE,
+      waNumber: BRANCH_2_WHATSAPP_NUMBER,
+      facilities: ["Dikelola Owner & Rekan", "Buka 07:00–22:00", "Home Service & Borongan", "Rapi & Telaten"],
       mapsUrl: "https://maps.app.goo.gl/DGaEtYwbMiGwcUV58",
       reviewUrl: "https://maps.app.goo.gl/DGaEtYwbMiGwcUV58",
       barbers: [
@@ -134,6 +144,10 @@ window.SURYA_JAYA_DATA = (() => {
       name: "Potong Rambut Anak",
       description: "Layanan sabar dan telaten khusus anak-anak agar tetap nyaman dan hasilnya rapi.",
       price: 20000,
+      pricesByBranch: {
+        "cabang-1": 25000,
+        "cabang-2": 20000
+      },
       durationMin: 20,
       popular: false
     },
@@ -159,8 +173,9 @@ window.SURYA_JAYA_DATA = (() => {
       id: "svc-ayah-anak",
       category: "package",
       name: "Paket Hemat Ayah & Anak",
-      description: "1 Potong Rambut Dewasa + 1 Potong Rambut Anak dalam satu kunjungan hemat Rp5.000.",
+      description: "1 Potong Rambut Dewasa + 1 Potong Rambut Anak dalam satu kunjungan hemat Rp5.000 (khusus Cabang 2).",
       price: 40000,
+      availableBranches: ["cabang-2"],
       durationMin: 40,
       popular: true
     }
@@ -191,7 +206,7 @@ window.SURYA_JAYA_DATA = (() => {
     {
       question: "Berapa rentang harga layanan cukur di tempat?",
       answer:
-        "Tarif layanan di tempat mulai dari Rp10.000 (Cukur Jenggot / Kumis), Rp20.000 (Potong Rambut Anak), Rp25.000 (Potong Rambut Dewasa), Rp40.000 (Paket Hemat Ayah & Anak), hingga Rp75.000 (Semir Rambut)."
+        "Cabang 1: Dewasa Rp25.000, Anak Rp25.000, Cukur Jenggot/Kumis Rp10.000, Semir Rambut Rp75.000 (tanpa Paket Hemat). Cabang 2: Dewasa Rp25.000, Anak Rp20.000, Cukur Jenggot/Kumis Rp10.000, Semir Rambut Rp75.000, dan Paket Hemat Ayah & Anak Rp40.000."
     },
     {
       question: "Apakah setiap potong rambut pasti mendapatkan pijat?",
@@ -213,6 +228,9 @@ window.SURYA_JAYA_DATA = (() => {
   return {
     WHATSAPP_NUMBER,
     DISPLAY_PHONE,
+    BRANCH_2_WHATSAPP_NUMBER,
+    BRANCH_2_DISPLAY_PHONE,
+    HOME_SERVICE_BRANCH_ID,
     OFFICIAL_EMAIL,
     BRAND_STORY,
     BRANCHES,

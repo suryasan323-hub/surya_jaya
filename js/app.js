@@ -18,6 +18,9 @@
   const {
     WHATSAPP_NUMBER,
     DISPLAY_PHONE,
+    BRANCH_2_WHATSAPP_NUMBER,
+    BRANCH_2_DISPLAY_PHONE,
+    HOME_SERVICE_BRANCH_ID,
     OFFICIAL_EMAIL,
     BRAND_STORY,
     BRANCHES,
@@ -124,6 +127,21 @@
 
   function getServiceById(id) {
     return SERVICES.find((s) => s.id === id) || SERVICES[0];
+  }
+
+  function getServicePrice(svc, branchId) {
+    if (svc?.pricesByBranch && branchId && Object.prototype.hasOwnProperty.call(svc.pricesByBranch, branchId)) {
+      return svc.pricesByBranch[branchId];
+    }
+    return svc?.price || 0;
+  }
+
+  function isServiceAvailableAtBranch(svc, branchId) {
+    return !svc?.availableBranches || svc.availableBranches.includes(branchId);
+  }
+
+  function getServicesForBranch(branchId) {
+    return SERVICES.filter((s) => isServiceAvailableAtBranch(s, branchId));
   }
 
   function isBranchOpen(branch, date = new Date()) {
@@ -274,10 +292,10 @@
       ]);
     },
     homeServiceGeneral() {
-      return buildWaPayload(WHATSAPP_NUMBER, [
-        "[HOME SERVICE]",
-        "Halo Pangkas Rambut Surya Jaya,",
-        "Saya ingin bertanya tentang layanan panggilan ke lokasi."
+      return buildWaPayload(BRANCH_2_WHATSAPP_NUMBER, [
+        "[HOME SERVICE - CABANG 2]",
+        "Halo Admin 2 (Pangkas Rambut Surya Jaya Dua),",
+        "Saya ingin bertanya tentang layanan panggilan ke lokasi (Home Service / Borongan)."
       ]);
     },
     scheduleVerify(branch) {
@@ -322,7 +340,7 @@
 
     if (customerName) lines.push(`• Nama: ${customerName}`);
     if (customerPhone) lines.push(`• No. WA: ${customerPhone}`);
-    if (svc) lines.push(`• Rencana Layanan: ${svc.name} (${formatRupiah(svc.price)})`);
+    if (svc) lines.push(`• Rencana Layanan: ${svc.name} (${formatRupiah(getServicePrice(svc, branch.id))})`);
     if (arrivalWindow) lines.push(`• Rencana Kedatangan: ${arrivalWindow}`);
     if (notes) lines.push(`• Catatan: ${notes}`);
     lines.push("Apakah sekarang sedang ramai atau masih longgar untuk datang? Terima kasih.");
@@ -331,15 +349,15 @@
   }
 
   function buildMorningHomeServiceWaPayload(order) {
-    const branch = getBranchById(order.branchId);
+    const branch = getBranchById(HOME_SERVICE_BRANCH_ID);
     const lines = [
-      "[HOME SERVICE PAGI]",
-      `Halo ${branch.name},`,
+      "[HOME SERVICE PAGI - CABANG 2]",
+      `Halo ${branch.adminLabel || "Admin 2"} (${branch.name}),`,
       "Saya ingin mengajukan layanan Home Service Perorangan (Khusus Pagi Hari):",
       `• Kode Ref: ${order.code}`,
       `• Nama: ${order.name}`,
       `• No. WA: ${order.phone}`,
-      `• Cabang Terdekat: ${branch.name}`,
+      `• Cabang Layanan: ${branch.name}`,
       `• Tanggal & Jam Pagi: ${order.date} pukul ${order.time} WIB`,
       `• Perkiraan Jarak: ${order.distanceNote || "Mohon dicek dari alamat"}`
     ];
@@ -351,13 +369,14 @@
       `• Ketentuan Tarif: Potong rambut mulai ${formatRupiah(HOME_SERVICE_MORNING_RULES.basePrice)} + ongkos jarak sesuai kesepakatan.`,
       "Mohon konfirmasi ketersediaan jadwal pagi dan kesepakatan ongkos jaraknya. Terima kasih."
     );
-    return buildWaPayload(branch.waNumber, lines);
+    return buildWaPayload(BRANCH_2_WHATSAPP_NUMBER, lines);
   }
 
   function buildBoronganHomeServiceWaPayload(order) {
+    const branch = getBranchById(HOME_SERVICE_BRANCH_ID);
     const lines = [
-      "[HOME SERVICE BORONGAN]",
-      "Halo Pangkas Rambut Surya Jaya,",
+      "[HOME SERVICE BORONGAN - CABANG 2]",
+      `Halo ${branch.adminLabel || "Admin 2"} (${branch.name}),`,
       "Saya ingin berdiskusi untuk layanan Home Service Borongan / Grup:",
       `• Kode Ref: ${order.code}`,
       `• Penanggung Jawab / Instansi: ${order.name}`,
@@ -368,7 +387,7 @@
       `• Alamat / Lokasi: ${order.address}`,
       "Mohon informasi ketersediaan waktu fleksibel dan diskusi harga borongannya. Terima kasih."
     ];
-    return buildWaPayload(WHATSAPP_NUMBER, lines);
+    return buildWaPayload(BRANCH_2_WHATSAPP_NUMBER, lines);
   }
 
   /* --------------------------------------------------------------------------
@@ -432,7 +451,6 @@
 
     container.innerHTML = BRANCHES.map((branch) => {
       const open = isBranchOpen(branch);
-      const waPayload = buildQueueInquiryWaPayload({ branchId: branch.id });
       const mapsHref = safeHref(branch.mapsUrl);
 
       return `
@@ -448,7 +466,6 @@
           </div>
           <div class="branch-mini-actions">
             <a href="${escapeHtml(mapsHref)}" target="_blank" rel="noopener noreferrer" class="mini-link">Maps</a>
-            <a href="${escapeHtml(safeHref(waPayload.url))}" target="_blank" rel="noopener noreferrer" class="mini-link mini-link-wa">WA</a>
           </div>
         </div>
       `;
@@ -524,7 +541,7 @@
                   Buka di Google Maps
                 </a>
                 <a href="${escapeHtml(safeHref(scheduleVerifyPayload.url))}" target="_blank" rel="noopener noreferrer" class="btn btn-navy btn-sm">
-                  Jadwal Spesifik / Pagi?
+                  ${escapeHtml(branch.adminLabel || "Admin WA")} (${escapeHtml(branch.phone)})
                 </a>
                 <button type="button" class="btn btn-outline-dark btn-sm" data-select-branch="${escapeHtml(branch.id)}">
                   Panduan Kunjungan
@@ -566,19 +583,31 @@
       ? SERVICES
       : SERVICES.filter((s) => s.category === state.activeCategory);
 
-    grid.innerHTML = filtered.map((svc) => `
+    grid.innerHTML = filtered.map((svc) => {
+      const hasBranchPrice = Boolean(svc.pricesByBranch);
+      const priceLabel = hasBranchPrice
+        ? `C1 ${formatRupiah(svc.pricesByBranch["cabang-1"])} • C2 ${formatRupiah(svc.pricesByBranch["cabang-2"])}`
+        : formatRupiah(svc.price);
+      const onlyBranch2 = Array.isArray(svc.availableBranches) && svc.availableBranches.length === 1 && svc.availableBranches[0] === "cabang-2";
+      const badgeHtml = onlyBranch2
+        ? `<span class="price-badge-pop">Khusus Cabang 2</span>`
+        : svc.popular
+          ? `<span class="price-badge-pop">Favorit</span>`
+          : "";
+
+      return `
       <article class="price-card">
         <div>
           <div class="price-card-top">
             <span class="price-cat">${escapeHtml(CATEGORY_LABELS[svc.category] || svc.category)}</span>
-            ${svc.popular ? `<span class="price-badge-pop">Favorit</span>` : ""}
+            ${badgeHtml}
           </div>
           <h3>${escapeHtml(svc.name)}</h3>
           <p>${escapeHtml(svc.description)}</p>
         </div>
         <div class="price-card-bottom">
           <div>
-            <span class="price-amount">${formatRupiah(svc.price)}</span>
+            <span class="price-amount">${escapeHtml(priceLabel)}</span>
             <span class="price-duration">Estimasi ±${svc.durationMin} menit</span>
           </div>
           <button type="button" class="btn btn-outline-dark btn-xs" data-pick-service="${escapeHtml(svc.id)}">
@@ -586,7 +615,8 @@
           </button>
         </div>
       </article>
-    `).join("");
+      `;
+    }).join("");
   }
 
   function renderBranchGuide() {
@@ -674,29 +704,38 @@
     });
   }
 
+  function populateServiceSelectForBranch(branchId) {
+    const bookingService = document.getElementById("bookingService");
+    if (!bookingService) return;
+    const prev = bookingService.value;
+    const available = getServicesForBranch(branchId);
+    bookingService.innerHTML = available.map(
+      (s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)} — ${formatRupiah(getServicePrice(s, branchId))}</option>`
+    ).join("");
+    if (prev && available.some((s) => s.id === prev)) {
+      bookingService.value = prev;
+    }
+  }
+
   function populateFormSelects() {
-    const branchSelects = [
-      document.getElementById("bookingBranch"),
-      document.getElementById("hsMorningBranch")
-    ];
-    branchSelects.forEach((sel) => {
-      if (!sel) return;
-      const prev = sel.value;
-      sel.innerHTML = BRANCHES.map(
+    const bookingBranch = document.getElementById("bookingBranch");
+    if (bookingBranch) {
+      const prev = bookingBranch.value;
+      bookingBranch.innerHTML = BRANCHES.map(
         (b) => `<option value="${escapeHtml(b.id)}">${escapeHtml(b.name)}</option>`
       ).join("");
-      sel.value = prev || state.activeBranchId;
-    });
-
-    const bookingService = document.getElementById("bookingService");
-    if (bookingService) {
-      const prev = bookingService.value;
-      bookingService.innerHTML = SERVICES.map(
-        (s) => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)} — ${formatRupiah(s.price)}</option>`
-      ).join("");
-      if (prev) bookingService.value = prev;
+      bookingBranch.value = prev || state.activeBranchId;
     }
 
+    // Home Service & Borongan khusus Cabang 2 (Pangkas Rambut Surya Jaya Dua)
+    const hsBranch = document.getElementById("hsMorningBranch");
+    if (hsBranch) {
+      const branch2 = getBranchById(HOME_SERVICE_BRANCH_ID);
+      hsBranch.innerHTML = `<option value="${escapeHtml(branch2.id)}">${escapeHtml(branch2.name)} (${escapeHtml(branch2.adminLabel || "Admin 2")})</option>`;
+      hsBranch.value = branch2.id;
+    }
+
+    populateServiceSelectForBranch(bookingBranch?.value || state.activeBranchId);
     updateBookingEstimate();
   }
 
@@ -708,7 +747,7 @@
 
     const priceEl = document.getElementById("bookingEstPrice");
     const hoursEl = document.getElementById("bookingEstHours");
-    if (priceEl) priceEl.textContent = formatRupiah(svc.price);
+    if (priceEl) priceEl.textContent = formatRupiah(getServicePrice(svc, branch.id));
     if (hoursEl) hoursEl.textContent = formatBranchHoursRange(branch);
   }
 
@@ -829,7 +868,7 @@
         <div class="receipt-row"><span>Nama</span><strong>${escapeHtml(inquiry.customerName)}</strong></div>
         <div class="receipt-row"><span>No. WhatsApp</span><strong class="font-mono">${escapeHtml(inquiry.customerPhone)}</strong></div>
         <div class="receipt-row"><span>Layanan</span><strong>${escapeHtml(svc.name)}</strong></div>
-        <div class="receipt-row"><span>Estimasi Tarif</span><strong class="font-mono">${formatRupiah(svc.price)}</strong></div>
+        <div class="receipt-row"><span>Estimasi Tarif</span><strong class="font-mono">${formatRupiah(getServicePrice(svc, branch.id))}</strong></div>
         <div class="receipt-row"><span>Rencana Datang</span><strong>${escapeHtml(inquiry.arrivalWindow)}</strong></div>
         ${inquiry.notes ? `<div class="receipt-row"><span>Catatan</span><strong>${escapeHtml(inquiry.notes)}</strong></div>` : ""}
       </div>
@@ -842,7 +881,7 @@
         </a>
         <button type="button" class="btn btn-navy btn-sm" id="btnCopyWaMessage">Salin Pesan WA</button>
         <a href="tel:+${escapeHtml(telDigits)}" class="btn btn-outline-dark btn-sm">
-          Telepon ${escapeHtml(DISPLAY_PHONE)}
+          Telepon ${escapeHtml(branch.phone || DISPLAY_PHONE)}
         </a>
         <button type="button" class="btn btn-ghost btn-sm" id="btnPrintSummary">Cetak</button>
       </div>
@@ -850,18 +889,18 @@
   }
 
   function showMorningHomeServiceModal(order, waPayload) {
-    const branch = getBranchById(order.branchId);
-    const telDigits = sanitizePhoneDigits(branch.waNumber || WHATSAPP_NUMBER);
+    const branch = getBranchById(HOME_SERVICE_BRANCH_ID);
+    const telDigits = sanitizePhoneDigits(BRANCH_2_WHATSAPP_NUMBER);
 
     openModal(`
       <div class="ticket-receipt-head">
-        <span class="eyebrow">Home Service Perorangan (Pagi)</span>
+        <span class="eyebrow">Home Service Perorangan (Pagi) • Cabang 2</span>
         <div class="ticket-receipt-code" id="modalTitle">${escapeHtml(order.code)}</div>
-        <span class="status-pill status-open">Menunggu Konfirmasi via WA</span>
+        <span class="status-pill status-open">Menunggu Konfirmasi Admin 2 via WA</span>
       </div>
       <div class="ticket-receipt-details">
         <div class="receipt-row"><span>Pemesan</span><strong>${escapeHtml(order.name)}</strong></div>
-        <div class="receipt-row"><span>Cabang Terdekat</span><strong>${escapeHtml(branch.name)}</strong></div>
+        <div class="receipt-row"><span>Cabang Layanan</span><strong>${escapeHtml(branch.name)}</strong></div>
         <div class="receipt-row"><span>Jadwal Pagi</span><strong>${escapeHtml(order.date)} &bull; ${escapeHtml(order.time)} WIB</strong></div>
         <div class="receipt-row"><span>Perkiraan Jarak</span><strong>${escapeHtml(order.distanceNote || "-")}</strong></div>
         ${order.serviceNote ? `<div class="receipt-row"><span>Kebutuhan Layanan</span><strong>${escapeHtml(order.serviceNote)}</strong></div>` : ""}
@@ -873,7 +912,7 @@
       </div>
       <div class="modal-actions">
         <a href="${escapeHtml(safeHref(waPayload.url))}" target="_blank" rel="noopener noreferrer" class="btn btn-crimson btn-sm">
-          Kirim via WhatsApp (${escapeHtml(DISPLAY_PHONE)})
+          Kirim via WA Admin 2 (${escapeHtml(BRANCH_2_DISPLAY_PHONE)})
         </a>
         <button type="button" class="btn btn-navy btn-sm" id="btnCopyWaMessage">Salin Pesan WA</button>
         <a href="tel:+${escapeHtml(telDigits)}" class="btn btn-outline-dark btn-sm">
@@ -885,13 +924,13 @@
   }
 
   function showBoronganHomeServiceModal(order, waPayload) {
-    const telDigits = sanitizePhoneDigits(WHATSAPP_NUMBER);
+    const telDigits = sanitizePhoneDigits(BRANCH_2_WHATSAPP_NUMBER);
 
     openModal(`
       <div class="ticket-receipt-head">
-        <span class="eyebrow">Home Service Borongan / Grup</span>
+        <span class="eyebrow">Home Service Borongan / Grup • Cabang 2</span>
         <div class="ticket-receipt-code" id="modalTitle">${escapeHtml(order.code)}</div>
-        <span class="status-pill status-busy">Diskusi Jadwal &amp; Harga via WA</span>
+        <span class="status-pill status-busy">Diskusi Jadwal &amp; Harga via WA Admin 2</span>
       </div>
       <div class="ticket-receipt-details">
         <div class="receipt-row"><span>Penanggung Jawab</span><strong>${escapeHtml(order.name)}</strong></div>
@@ -905,7 +944,7 @@
       </div>
       <div class="modal-actions">
         <a href="${escapeHtml(safeHref(waPayload.url))}" target="_blank" rel="noopener noreferrer" class="btn btn-navy btn-sm">
-          Diskusikan di WhatsApp (${escapeHtml(DISPLAY_PHONE)})
+          Diskusikan di WA Admin 2 (${escapeHtml(BRANCH_2_DISPLAY_PHONE)})
         </a>
         <button type="button" class="btn btn-crimson btn-sm" id="btnCopyWaMessage">Salin Pesan WA</button>
         <a href="tel:+${escapeHtml(telDigits)}" class="btn btn-outline-dark btn-sm">
@@ -968,6 +1007,7 @@
         state.activeBranchId = bId;
         const bookingBranch = document.getElementById("bookingBranch");
         if (bookingBranch) bookingBranch.value = bId;
+        populateServiceSelectForBranch(bId);
         updateBookingEstimate();
         renderBranchGuide();
         document.getElementById("antrean")?.scrollIntoView({ behavior: "smooth" });
@@ -977,10 +1017,19 @@
       const pickSvcBtn = e.target.closest("[data-pick-service]");
       if (pickSvcBtn) {
         const svcId = pickSvcBtn.dataset.pickService;
+        const svc = getServiceById(svcId);
+        const bookingBranch = document.getElementById("bookingBranch");
+        // Jika layanan hanya tersedia di Cabang 2 (mis. Paket Hemat), arahkan cabang otomatis
+        if (!isServiceAvailableAtBranch(svc, state.activeBranchId) && Array.isArray(svc.availableBranches)) {
+          state.activeBranchId = svc.availableBranches[0];
+          if (bookingBranch) bookingBranch.value = state.activeBranchId;
+          renderBranchGuide();
+        }
+        populateServiceSelectForBranch(bookingBranch?.value || state.activeBranchId);
         const bookingSvc = document.getElementById("bookingService");
         if (bookingSvc) bookingSvc.value = svcId;
         updateBookingEstimate();
-        showToast(`"${getServiceById(svcId).name}" dipilih. Silakan lanjut konfirmasi antrean.`, "success");
+        showToast(`"${svc.name}" dipilih (${getBranchById(state.activeBranchId).shortLabel}). Silakan lanjut konfirmasi antrean.`, "success");
         document.getElementById("antrean")?.scrollIntoView({ behavior: "smooth" });
         return;
       }
@@ -990,6 +1039,7 @@
         state.activeBranchId = queueTab.dataset.queueTab;
         const bookingBranch = document.getElementById("bookingBranch");
         if (bookingBranch) bookingBranch.value = state.activeBranchId;
+        populateServiceSelectForBranch(state.activeBranchId);
         updateBookingEstimate();
         renderBranchGuide();
         return;
@@ -1020,6 +1070,7 @@
 
     document.getElementById("bookingBranch")?.addEventListener("change", (e) => {
       state.activeBranchId = e.target.value;
+      populateServiceSelectForBranch(state.activeBranchId);
       updateBookingEstimate();
       renderBranchGuide();
     });
